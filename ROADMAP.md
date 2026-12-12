@@ -73,11 +73,31 @@ Work at whatever pace fits. The only fixed rule is what fits in each 28-day QPU 
 
 | Period | Dates (UTC) | Planned hardware runs | Used |
 |--------|-------------|-----------------------|------|
-| 1 | → 2026-12-09 | 00, 01, 02 | ~12–17 s (est.) |
+| 1 | → 2026-12-09 ~03:00 | 00 (2 s), 01 (~8 s), 02 (? s) | 10 s + the 02 job |
 | 2 | 2026-12-09 → ~2027-01-06 | 03–07 | — |
 | 3 | ~2027-01-06 → ~2027-02-03 | 08, then 09–10 | — |
 
-Confirm each period's exact end date with `show_usage` and correct this table.
+Confirm each period's exact end date with `show_usage` and correct this table. Per-job costs come from
+`show_usage` before and after each job: `job.usage()` printed 0 s right after the 00–02 jobs.
+
+## Documentation: log everything
+
+The goal is a complete record of what was learned, measured and spent.
+
+- **Each notebook ends with `## Session log`**, with one `### YYYY-MM-DD` section per working session. Record:
+  - what was done, and the key numbers (simulator, FakeFez and hardware side by side);
+  - for each hardware job: label, job ID, backend, budget before/after (from `show_usage`);
+  - surprises, gotchas, open questions (later notebooks answer them, as 02 did for 00), ideas to try.
+- **Project log (below)**: one line per session for changes to the project itself (new notebooks, helpers,
+  roadmap or plan changes, setup problems and fixes).
+- Commit at the end of each session so the GitHub history matches the logs.
+
+## Project log
+
+| Date | What changed |
+|------|--------------|
+| 2026-12-08 | Environment, IBM credentials, `qnotes.py` (budget check, cached Sampler jobs). Notebooks 00–02 written and run on ibm_fez. |
+| 2026-12-12 | Repo pushed to GitHub (private: `amedina1570/quantum-notes`). Added notebook 05 (error correction), renumbered 05–09 → 06–10, budget-driven pacing, this logging convention. Filled the 00–02 session logs from saved outputs. Found the FakeFez Estimator memory issue while prototyping 03. |
 
 ## How to resume
 
