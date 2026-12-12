@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editor / OS leftovers
+*.bak
+.vscode/
+Thumbs.db
+
+# Credentials: never commit (the IBM key normally lives in ~/.qiskit/, outside this repo)
+.env
+qiskit-ibm.json

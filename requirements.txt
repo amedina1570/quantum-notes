@@ -1,0 +1,8 @@
+qiskit>=2.0
+qiskit-ibm-runtime
+qiskit-aer
+matplotlib
+pylatexenc
+jupyterlab
+ipykernel
+sympy
