@@ -20,7 +20,7 @@ result per notebook on real IBM hardware with the free **Open plan** (600 s of Q
 | 09A | `09A_vqe_followup.ipynb` | Diagnose 09's VQE error: error budget, layout calibration, live-noise prediction, term-by-term hardware test at levels 0/1/2 | ✅ done | `09A-level0/1/2` ✅ ran (ibm_fez): auto layout +92.0 mHa (reproduced), best pair + level 2 **+2.6 mHa** | **33 s** (actual) |
 | 10 | `10_quantum_signal_processing.ipynb` | Capstone A, a paper reproduction: QSP (Low & Chuang 2017; Martyn et al. 2021) as FIR filter design on one qubit; measure low-pass responses at d = 5/13/25 | ✅ done | `10-qsp` ✅ ran (ibm_fez q147): designed shape reproduced; noise floor ≈ −15 dB (d = 25 no better than 13) | **18 s** (actual) |
 | 11 | `11_quantum_illumination.ipynb` | Capstone B, radar: quantum illumination (Lloyd, Science 2008), qubit toy model (partial-SWAP target, thermal bath); entangled vs best unentangled probe, Chernoff gain, ROC | ✅ done | `11-qi` ✅ ran (ibm_fez): entangled advantage 1.44× / 1.66× at η = 0.2 / 0.4 (ideal 1.5×) | **11 s** (actual) |
-| 12 | `12_heisenberg_phase_estimation.ipynb` | Capstone C, radar: Heisenberg-limited phase estimation (Higgins et al., Nature 2007) ≈ Doppler estimation; 1/N vs 1/√N, ambiguity resolution like staggered PRFs; non-adaptive protocol (Higgins et al., NJP 2009), m = 1..64 | 🔶 free part done | `12-hl` prepared (~17 s) | ~17 s |
+| 12 | `12_heisenberg_phase_estimation.ipynb` | Capstone C, radar: Heisenberg-limited phase estimation (Higgins et al., Nature 2007) ≈ Doppler estimation; 1/N vs 1/√N, ambiguity resolution like staggered PRFs; non-adaptive protocol (Higgins et al., NJP 2009), m = 1..64 | ✅ done | `12-hl` ✅ ran (ibm_fez q147): slope −0.84 (ideal −0.92, SQL −0.5); Δφ 0.008 rad at N = 1242, 3.9× below SQL | **16 s** (actual) |
 
 Update this table when you finish a notebook or run a hardware job.
 
@@ -105,7 +105,8 @@ exactly 28 days after it ran. There is no single reset date: budget frees up job
 | `09A-level2` | 2026-12-13 17:59 | 2 PUBs × 5 obs, level 2 | 18 s | 2027-01-10 17:59 |
 | `10-qsp` | 2026-12-13 18:02 | 99 × 600 | 18 s | 2027-01-10 18:02 |
 | `11-qi` | 2026-12-13 18:11 | 8 × 4,000 | 11 s | 2027-01-10 18:11 |
-| **In use now** | | | **153 s of 600 s** | |
+| `12-hl` | 2026-12-13 18:53 | 336 × 150 | 16 s | 2027-01-10 18:53 |
+| **In use now** | | | **169 s of 600 s** | |
 
 ## Documentation: log everything
 
@@ -145,6 +146,7 @@ The goal is a complete record of what was learned, measured and spent.
 | 2026-12-13 | User submitted `09A-level0/1/2` and `10-qsp` (ibm_fez, 18 s). 09A first look: auto layout raw **+92.0 mHa** (reproduces 09); best pair raw +37.2, level 1 +29.5, level 2 **+2.6 mHa**. Wrote notebook 11 (quantum illumination): single-shot advantage 1.12–1.50× over the best unentangled probe, still there when the received state has zero negativity; Chernoff gain +2.0 dB (b = 0.02) to +4.4 dB (b = ½, η = 0.1) → 4.8 dB limit; ≈2.8× fewer probes for Pd 0.9 @ Pfa 1e-3. FakeFez (best chain, 6 vs 4 CZ): ratio ≈2.0–2.3. Hardware job `11-qi` prepared (~12 s), not run yet. Used: 142 s of 600 s. |
 | 2026-12-13 | Ran `11-qi` (11 s). The notebook files had been closed without saved outputs, so 09A, 10 and 11 were re-executed from the saved jobs (no QPU time), and conclusions and session logs were written. **09A:** readout on q131 explained ZI (TREX fixed it); a second, uncalibrated error on q132 (IZ +30 mHa) survived TREX and ZNE; the best pair reached +2.6 mHa with level 2. **10:** QSP filters work, but the hardware floor is ≈ −15 dB, so d = 25 is no better than 13 (FakeFez said −19 dB). **11:** quantum-illumination advantage reproduced at η = 0.2 / 0.4 (1.44× / 1.66× vs ideal 1.5×); η = 0.1 inconclusive with 4,000 shots. Used: 153 s of 600 s. |
 | 2026-12-13 | Wrote notebook 12 (Heisenberg-limited phase estimation as Doppler estimation): RX(φ) passes with barriers (each pass costs 2 sx), I/Q readout, ambiguity comb per CPI length vs combined unambiguous peak, schedule M_k = 3 + 2(K−1−k) gives NΔφ ≈ 6–7 flat up to N = 1242 (Heisenberg) vs √NΔφ ≈ 1.1 (SQL); (2, 1) schedule shows wrong-lobe gross errors. Pool-resampling hardware design (24 phases × 14 channels × 150 shots). FakeFez: contrast 0.97 at m = 64, scaling holds. Hardware job `12-hl` prepared (~17 s), not run yet. |
+| 2026-12-13 | Ran `12-hl` on ibm_fez q147 (16 s; the user saved the outputs this time). **Heisenberg-type scaling observed on hardware:** slope −0.84 vs −0.92 ideal and −0.5 SQL; Δφ = 0.0080 rad at N = 1242 (3.9× below SQL, 1.4× above ideal). Contrast 0.98 → 0.87 (m = 1 → 64), against 0.97 from FakeFez. Gross-error bump at N = 134–290. All planned capstones (09A, 10, 11, 12) done. Used: 169 s of 600 s. |
 
 ## How to resume
 

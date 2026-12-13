@@ -138,5 +138,12 @@
     "submitted": "2026-12-13T12:11:30",
     "qpu_seconds": 11,
     "ran_utc": "2026-12-13T18:11"
+  },
+  "12-hl": {
+    "job_id": "dcfeje0m0k8s738nng00",
+    "backend": "ibm_fez",
+    "submitted": "2026-12-13T12:53:45",
+    "qpu_seconds": 16,
+    "ran_utc": "2026-12-13T18:53"
   }
 }
