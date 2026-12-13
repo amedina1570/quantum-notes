@@ -14,7 +14,7 @@ result per notebook on real IBM hardware with the free **Open plan** (600 s of Q
 | 04 | `04_dynamic_circuits.ipynb` | Mid-circuit measurement, `if_else`, teleportation, superdense coding | ✅ done | `04-teleport` ✅ ran (ibm_fez): feed-forward beat deferred, 0.96–0.98 vs 0.94–0.96 | **7 s** (actual) |
 | 05 | `05_error_correction.ipynb` | Bit-flip repetition code, syndrome measurement, correction with `if_else`, correction vs. mitigation | ✅ done | `05-repetition` ✅ ran (ibm_marrakesh): correction works (0.81 vs 0.47), below break-even (0.83 vs bare 0.99) | **7 s** (actual) |
 | 06 | `06_oracle_algorithms.ipynb` | Deutsch–Jozsa, Bernstein–Vazirani, Grover search | ✅ done | `06-grover` ✅ ran (ibm_fez): DJ 99 %, BV 90 %, Grover n=3 k=2 77 % (random 12.5 %) | **5 s** (actual) |
-| 07 | `07_qft_phase_estimation.ipynb` | Quantum Fourier transform, phase estimation (Shor's building block) | 🟨 written, simulator + FakeFez done | `07-qpe` (not run yet) | ~4 s (est.) |
+| 07 | `07_qft_phase_estimation.ipynb` | Quantum Fourier transform, phase estimation (Shor's building block) | ✅ done | `07-qpe` ✅ ran (ibm_marrakesh): QPE 82 % (φ=¼), **factored 15** (r = 4 in 47.5 % of shots) | **4 s** (actual) |
 | 08 | `08_noise_mitigation.ipynb` | Readout error, T1/T2, twirling, ZNE, `resilience_level` costs | ⬜ next | `08-mitigation` | ~20–60 s ⚠️ |
 | 09 | `09_variational.ipynb` | VQE (H₂), QAOA (MaxCut): optimize on the simulator, check on hardware | ⬜ | `09-vqe-final` | ~10–20 s |
 | 10 | `10_capstone.ipynb` | Your choice: a larger-scale experiment (e.g. 20–50-qubit GHZ, Ising dynamics) | ⬜ | `10-…` | budget left |
@@ -88,7 +88,8 @@ exactly 28 days after it ran. There is no single reset date: budget frees up job
 | `04-teleport` | 2026-12-13 16:11 | 10 × 2,000 (dynamic) | 7 s | 2027-01-10 16:11 |
 | `05-repetition` | 2026-12-13 16:22 | 9 × 2,000 (dynamic) | 7 s | 2027-01-10 16:22 |
 | `06-grover` | 2026-12-13 16:45 | 6 × 2,000 | 5 s | 2027-01-10 16:45 |
-| **In use now** | | | **46 s of 600 s** | |
+| `07-qpe` | 2026-12-13 16:53 | 4 × 2,000 | 4 s | 2027-01-10 16:53 |
+| **In use now** | | | **50 s of 600 s** | |
 
 ## Documentation: log everything
 
@@ -116,8 +117,9 @@ The goal is a complete record of what was learned, measured and spent.
 | 2026-12-13 | Wrote notebook 05 (error correction): classical and bit-flip repetition codes, syndrome + `if_test` correction, p_L = 3p² − 2p³, phase-flip code, Shor and surface codes. FakeFez: correction works (0.945 vs 0.475 with an X error on d0), but the code is below break-even (0.967 vs bare 0.997; 20 CZs after routing). Ran `05-repetition` on ibm_marrakesh (7 s): correction undid an injected X (0.814 vs 0.465); syndromes 89–91 % right; encoded qubit 0.83 vs bare 0.99 (below break-even, about 12 points under FakeFez: idle during measurement). |
 | 2026-12-13 | Wrote notebook 06 (oracle algorithms): phase kickback, Deutsch–Jozsa, Bernstein–Vazirani, Grover (overshoot), depth scaling (n = 5 Grover: 517 CZ, est. 0.19). FakeFez: DJ/BV 97–99 %, Grover n = 3 k = 2: 0.83. Hardware job `06-grover` prepared (~6 s), not run yet. |
 | 2026-12-13 | Audited all session logs: fixed a stale "not run yet" in 03, clarified 04/05, corrected 02's "period ended" note. `print_job_cost` now records cost + run time in `hardware_jobs.json` and prints a session-log line (backfilled for all 6 jobs). |
-| 2026-12-13 | Ran `06-grover` on ibm_fez (5 s; recorded automatically by `print_job_cost`): DJ constant 0.998, balanced 0.994, BV 0.904, Grover n=2 0.960, n=3 k=1 0.722, k=2 0.773. Notebook 06 session log still to update (file was open in VS Code). |
+| 2026-12-13 | Ran `06-grover` on ibm_fez (5 s; recorded automatically by `print_job_cost`): DJ constant 0.998, balanced 0.994, BV 0.904, Grover n=2 0.960, n=3 k=1 0.722, k=2 0.773. Notebook 06 session log updated once the file was closed. |
 | 2026-12-13 | Wrote notebook 07 (QFT and QPE): QFT checked against QFTGate and the DFT, period finding, approximate QFT (−32 % CZ at n = 8), QPE precision, **factoring 15** by order finding (a = 7, r = 4). FakeFez: order finding 0.48 vs random 0.25 at 84 CZ. Hardware job `07-qpe` prepared (~4 s), not run yet. |
+| 2026-12-13 | Ran `07-qpe` on ibm_marrakesh (4 s): QPE φ=¼ 0.822, φ=⅓ t=3 0.581, t=5 0.486; **order finding factored 15** (010/110 in 47.5 % of shots vs ideal 50 %, random 25 %). Notebook 07 session log to update once the file is closed in VS Code. |
 
 ## How to resume
 
