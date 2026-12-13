@@ -103,5 +103,40 @@
     "submitted": "2026-12-13T11:20:07",
     "qpu_seconds": 5,
     "ran_utc": "2026-12-13T17:20"
+  },
+  "09A-level0": {
+    "job_id": "dcfdphd97ukc738tomhg",
+    "backend": "ibm_fez",
+    "submitted": "2026-12-13T11:58:29",
+    "qpu_seconds": 7,
+    "ran_utc": "2026-12-13T17:58"
+  },
+  "09A-level1": {
+    "job_id": "dcfdpqt97ukc738tomsg",
+    "backend": "ibm_fez",
+    "submitted": "2026-12-13T11:59:07",
+    "qpu_seconds": 8,
+    "ran_utc": "2026-12-13T17:59"
+  },
+  "09A-level2": {
+    "job_id": "dcfdpudorb1c738v3i00",
+    "backend": "ibm_fez",
+    "submitted": "2026-12-13T11:59:21",
+    "qpu_seconds": 18,
+    "ran_utc": "2026-12-13T17:59"
+  },
+  "10-qsp": {
+    "job_id": "dcfdrdtorb1c738v3jf0",
+    "backend": "ibm_fez",
+    "submitted": "2026-12-13T12:02:31",
+    "qpu_seconds": 18,
+    "ran_utc": "2026-12-13T18:02"
+  },
+  "11-qi": {
+    "job_id": "dcfdvkl97ukc738tosp0",
+    "backend": "ibm_fez",
+    "submitted": "2026-12-13T12:11:30",
+    "qpu_seconds": 11,
+    "ran_utc": "2026-12-13T18:11"
   }
 }

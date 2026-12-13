@@ -17,9 +17,9 @@ result per notebook on real IBM hardware with the free **Open plan** (600 s of Q
 | 07 | `07_qft_phase_estimation.ipynb` | Quantum Fourier transform, phase estimation (Shor's building block) | ✅ done | `07-qpe` ✅ ran (ibm_marrakesh): QPE 82 % (φ=¼), **factored 15** (r = 4 in 47.5 % of shots) | **4 s** (actual) |
 | 08 | `08_noise_mitigation.ipynb` | Readout error, T1/T2, twirling, ZNE, `resilience_level` costs | ✅ done | `08-readout`, `08-res0/1/2` ✅ ran (ibm_fez): TREX free and effective, ZNE 2.2× cost and overshoots | **25 s** (actual) |
 | 09 | `09_variational.ipynb` | VQE (H₂), QAOA (MaxCut): optimize on the simulator, check on hardware | ✅ done | `09-vqe-raw/final`, `09-qaoa` ✅ ran (ibm_fez): VQE +91 → +48 mHa, QAOA p=2 ratio 0.88 | **16 s** (actual) |
-| 09A | `09A_vqe_followup.ipynb` | Diagnose 09's VQE error: error budget, layout calibration, live-noise prediction, term-by-term hardware test at levels 0/1/2 | 🔶 free part done | `09A-level0/1/2` prepared (~30 s) | ~30 s |
-| 10 | `10_quantum_signal_processing.ipynb` | Capstone A, a paper reproduction: QSP (Low & Chuang 2017; Martyn et al. 2021) as FIR filter design on one qubit; measure low-pass responses at d = 5/13/25 | 🔶 free part done | `10-qsp` prepared (~20 s) | ~20 s |
-| 11 | `11_quantum_illumination.ipynb` | Capstone B, radar: quantum illumination (Lloyd, Science 2008), qubit toy model (partial-SWAP target, thermal bath); entangled vs best unentangled probe, Chernoff gain, ROC | 🔶 free part done | `11-qi` prepared (~12 s) | ~12 s |
+| 09A | `09A_vqe_followup.ipynb` | Diagnose 09's VQE error: error budget, layout calibration, live-noise prediction, term-by-term hardware test at levels 0/1/2 | ✅ done | `09A-level0/1/2` ✅ ran (ibm_fez): auto layout +92.0 mHa (reproduced), best pair + level 2 **+2.6 mHa** | **33 s** (actual) |
+| 10 | `10_quantum_signal_processing.ipynb` | Capstone A, a paper reproduction: QSP (Low & Chuang 2017; Martyn et al. 2021) as FIR filter design on one qubit; measure low-pass responses at d = 5/13/25 | ✅ done | `10-qsp` ✅ ran (ibm_fez q147): designed shape reproduced; noise floor ≈ −15 dB (d = 25 no better than 13) | **18 s** (actual) |
+| 11 | `11_quantum_illumination.ipynb` | Capstone B, radar: quantum illumination (Lloyd, Science 2008), qubit toy model (partial-SWAP target, thermal bath); entangled vs best unentangled probe, Chernoff gain, ROC | ✅ done | `11-qi` ✅ ran (ibm_fez): entangled advantage 1.44× / 1.66× at η = 0.2 / 0.4 (ideal 1.5×) | **11 s** (actual) |
 | 12 | `12_heisenberg_phase_estimation.ipynb` | Capstone C, radar: Heisenberg-limited phase estimation (Higgins et al., Nature 2007) ≈ Doppler estimation; 1/N vs 1/√N, ambiguity resolution like staggered PRFs | ⬜ next | `12-…` | ~40 s |
 
 Update this table when you finish a notebook or run a hardware job.
@@ -100,7 +100,12 @@ exactly 28 days after it ran. There is no single reset date: budget frees up job
 | `09-vqe-raw` | 2026-12-13 17:19 | 1 PUB, level 0 | 5 s | 2027-01-10 17:19 |
 | `09-vqe-final` | 2026-12-13 17:19 | 1 PUB, level 1 | 6 s | 2027-01-10 17:19 |
 | `09-qaoa` | 2026-12-13 17:20 | 3 × 4,000 | 5 s | 2027-01-10 17:20 |
-| **In use now** | | | **91 s of 600 s** | |
+| `09A-level0` | 2026-12-13 17:58 | 2 PUBs × 5 obs, level 0 | 7 s | 2027-01-10 17:58 |
+| `09A-level1` | 2026-12-13 17:59 | 2 PUBs × 5 obs, level 1 | 8 s | 2027-01-10 17:59 |
+| `09A-level2` | 2026-12-13 17:59 | 2 PUBs × 5 obs, level 2 | 18 s | 2027-01-10 17:59 |
+| `10-qsp` | 2026-12-13 18:02 | 99 × 600 | 18 s | 2027-01-10 18:02 |
+| `11-qi` | 2026-12-13 18:11 | 8 × 4,000 | 11 s | 2027-01-10 18:11 |
+| **In use now** | | | **153 s of 600 s** | |
 
 ## Documentation: log everything
 
@@ -138,6 +143,7 @@ The goal is a complete record of what was learned, measured and spent.
 | 2026-12-13 | Wrote notebook 09A (VQE follow-up). Free diagnosis: an error of +91.5 mHa needs ~11 % depolarizing noise or ~5.5 % readout error per qubit. Today's auto layout on ibm_fez is q132–q131, and **q131 has 9.5 % readout error (P(0\|1) 12.4 %)**, 9× the chip median. The live-calibration noise model predicts **+84 mHa** for that layout (75 mHa of it in the ZI term), vs +10.9 mHa for the best-scored pair q143–q144. Hardware test prepared (`09A-level0/1/2`, ~30 s), not run yet. Capstone 10 changed to reproducing a paper result. |
 | 2026-12-13 | Capstone chosen to match the user's radar/DSP background: three paper reproductions (10 QSP, 11 quantum illumination, 12 Heisenberg phase estimation), ~90 s together. Wrote notebook 10 (QSP): \|P(θ)\|² verified as a zero-phase FIR with 2d+1 taps (FFT) and P(a) as a degree-d polynomial with parity d mod 2. Low-pass designs (pass ≤ π/3, stop ≥ π/2) by symmetric-phase BFGS (20 restarts needed): stopband max −4.7 / −11.7 / −21.4 dB at d = 5/13/25, exponential convergence. FakeFez on the best single qubit: d = 25 is limited to about −19 dB (noise floor), vs −30 dB designed. Hardware job `10-qsp` prepared (~20 s), not run yet. |
 | 2026-12-13 | User submitted `09A-level0/1/2` and `10-qsp` (ibm_fez, 18 s). 09A first look: auto layout raw **+92.0 mHa** (reproduces 09); best pair raw +37.2, level 1 +29.5, level 2 **+2.6 mHa**. Wrote notebook 11 (quantum illumination): single-shot advantage 1.12–1.50× over the best unentangled probe, still there when the received state has zero negativity; Chernoff gain +2.0 dB (b = 0.02) to +4.4 dB (b = ½, η = 0.1) → 4.8 dB limit; ≈2.8× fewer probes for Pd 0.9 @ Pfa 1e-3. FakeFez (best chain, 6 vs 4 CZ): ratio ≈2.0–2.3. Hardware job `11-qi` prepared (~12 s), not run yet. Used: 142 s of 600 s. |
+| 2026-12-13 | Ran `11-qi` (11 s). The notebook files had been closed without saved outputs, so 09A, 10 and 11 were re-executed from the saved jobs (no QPU time), and conclusions and session logs were written. **09A:** readout on q131 explained ZI (TREX fixed it); a second, uncalibrated error on q132 (IZ +30 mHa) survived TREX and ZNE; the best pair reached +2.6 mHa with level 2. **10:** QSP filters work, but the hardware floor is ≈ −15 dB, so d = 25 is no better than 13 (FakeFez said −19 dB). **11:** quantum-illumination advantage reproduced at η = 0.2 / 0.4 (1.44× / 1.66× vs ideal 1.5×); η = 0.1 inconclusive with 4,000 shots. Used: 153 s of 600 s. |
 
 ## How to resume
 
