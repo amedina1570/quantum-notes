@@ -103,7 +103,7 @@ The goal is a complete record of what was learned, measured and spent.
 |------|--------------|
 | 2026-12-08 | Environment, IBM credentials, `qnotes.py` (budget check, cached Sampler jobs). Notebooks 00–02 written and run on ibm_fez. |
 | 2026-12-12 | Repo pushed to GitHub (private: `amedina1570/quantum-notes`). Added notebook 05 (error correction), renumbered 05–09 → 06–10, budget-driven pacing, this logging convention. Filled the 00–02 session logs from saved outputs. Found the FakeFez Estimator memory issue while prototyping 03. |
-| 2026-12-13 | Code review of 00–02 (all run cleanly). Found the budget is a rolling 28-day window, not a fixed period; `job.usage()` shows 0 until IBM finalizes it, so added `job_cost`/`print_job_cost`. Real costs: 2 / 8 / 4 s. Hardware flags default to `False`. Fixed 02 text that contradicted its output; fixed `setup.ps1` comment. Re-executed 00–02 (free). |
+| 2026-12-13 | Code review of 00–02 (all run cleanly). Found the budget is a rolling 28-day window, not a fixed period; `job.usage()` shows 0 until IBM finalizes it, so added `job_cost`/`print_job_cost`. Real costs: 2 / 8 / 4 s. Hardware flags default to `False`. Fixed 02 text that contradicted its output; fixed `setup.ps1` comment. Re-executed 00–02 (free). Added a theory + "This cell" explanation before every code cell in 00–02 (27 cells; not re-run). |
 
 ## How to resume
 
