@@ -10,8 +10,8 @@ result per notebook on real IBM hardware with the free **Open plan** (600 s of Q
 | 00 | `00_getting_started.ipynb` | Setup, Bell state, first hardware run | ✅ done | `bell-1024` ✅ ran (ibm_fez) | **2 s** (actual) |
 | 01 | `01_single_qubit.ipynb` | States, gates, Bloch sphere, measurement, shots, parameter sweeps | ✅ done | `01-ry-sweep` ✅ ran (ibm_fez) | **8 s** (actual) |
 | 02 | `02_transpilation.ipynb` | Native gates, layout and routing, optimization levels, designing for the chip | ✅ done | `02-ghz-transpile` ✅ ran (ibm_fez) | **4 s** (actual) |
-| 03 | `03_entanglement.ipynb` | Bell states, GHZ, **Estimator** and observables, CHSH inequality | 🟨 written, simulator + FakeFez done | `03-chsh` (not run yet) | ~14 s (est.) |
-| 04 | `04_dynamic_circuits.ipynb` | Mid-circuit measurement, `if_else`, teleportation, superdense coding | ⬜ | `04-teleport` | ~5 s |
+| 03 | `03_entanglement.ipynb` | Bell states, GHZ, **Estimator** and observables, CHSH inequality | ✅ done | `03-chsh` ✅ ran (ibm_marrakesh): S = 2.75 ± 0.06 | **13 s** (actual) |
+| 04 | `04_dynamic_circuits.ipynb` | Mid-circuit measurement, `if_else`, teleportation, superdense coding | ⬜ next | `04-teleport` | ~5 s |
 | 05 | `05_error_correction.ipynb` | Bit-flip repetition code, syndrome measurement, correction with `if_else`, correction vs. mitigation | ⬜ | `05-repetition` | ~5 s |
 | 06 | `06_oracle_algorithms.ipynb` | Deutsch–Jozsa, Bernstein–Vazirani, Grover search | ⬜ | `06-grover` | ~5 s |
 | 07 | `07_qft_phase_estimation.ipynb` | Quantum Fourier transform, phase estimation (Shor's building block) | ⬜ | `07-qpe` | ~5 s |
@@ -83,7 +83,8 @@ exactly 28 days after it ran. There is no single reset date: budget frees up job
 | `bell-1024` | 2026-12-09 03:10 | 1 × 1,024 | 2 s | 2027-01-06 03:10 |
 | `01-ry-sweep` | 2026-12-09 03:30 | 21 × 1,000 | 8 s | 2027-01-06 03:30 |
 | `02-ghz-transpile` | 2026-12-09 03:38 | 3 × 2,000 | 4 s | 2027-01-06 03:38 |
-| **In use now** | | | **14 s of 600 s** | |
+| `03-chsh` | 2026-12-13 16:01 | 64 × 625 (Estimator) | 13 s | 2027-01-10 16:01 |
+| **In use now** | | | **27 s of 600 s** | |
 
 ## Documentation: log everything
 
@@ -103,7 +104,7 @@ The goal is a complete record of what was learned, measured and spent.
 |------|--------------|
 | 2026-12-08 | Environment, IBM credentials, `qnotes.py` (budget check, cached Sampler jobs). Notebooks 00–02 written and run on ibm_fez. |
 | 2026-12-12 | Repo pushed to GitHub (private: `amedina1570/quantum-notes`). Added notebook 05 (error correction), renumbered 05–09 → 06–10, budget-driven pacing, this logging convention. Filled the 00–02 session logs from saved outputs. Found the FakeFez Estimator memory issue while prototyping 03. |
-| 2026-12-13 | Code review of 00–02 (all run cleanly). Found the budget is a rolling 28-day window, not a fixed period; `job.usage()` shows 0 until IBM finalizes it, so added `job_cost`/`print_job_cost`. Real costs: 2 / 8 / 4 s. Hardware flags default to `False`. Fixed 02 text that contradicted its output; fixed `setup.ps1` comment. Re-executed 00–02 (free). Added a theory + "This cell" explanation before every code cell in 00–02 (27 cells; not re-run). Wrote notebook 03 (entanglement, Estimator, CHSH): simulator and FakeFez sections run, FakeFez S = 2.70 ± 0.06; hardware job not run yet. Added `run_estimator_cached` and `estimate_cost` to `qnotes.py`. |
+| 2026-12-13 | Code review of 00–02 (all run cleanly). Found the budget is a rolling 28-day window, not a fixed period; `job.usage()` shows 0 until IBM finalizes it, so added `job_cost`/`print_job_cost`. Real costs: 2 / 8 / 4 s. Hardware flags default to `False`. Fixed 02 text that contradicted its output; fixed `setup.ps1` comment. Re-executed 00–02 (free). Added a theory + "This cell" explanation before every code cell in 00–02 (27 cells; not re-run). Wrote notebook 03 (entanglement, Estimator, CHSH): simulator and FakeFez sections run, FakeFez S = 2.70 ± 0.06. Ran `03-chsh` on ibm_marrakesh: **S = 2.749 ± 0.058** (raw, 12.9σ above 2), cost 13 s. Added `run_estimator_cached` and `estimate_cost` to `qnotes.py`. |
 
 ## How to resume
 

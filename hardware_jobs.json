@@ -13,5 +13,10 @@
     "job_id": "dcccqhftgevs73f0kgo0",
     "backend": "ibm_fez",
     "submitted": "2026-12-08T21:38:45"
+  },
+  "03-chsh": {
+    "job_id": "dcfc2l7amn1s73asng6g",
+    "backend": "ibm_marrakesh",
+    "submitted": "2026-12-13T10:01:24"
   }
 }
