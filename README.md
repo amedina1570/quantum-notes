@@ -18,7 +18,7 @@ See [ROADMAP.md](ROADMAP.md) for progress and the plan for each notebook.
 
 | File | Purpose |
 |------|---------|
-| `00_…` to `04_…` notebooks | The lessons, in order |
+| `00_…` to `05_…` notebooks | The lessons, in order |
 | `qnotes.py` | Shared helpers: QPU budget check, cached hardware submissions |
 | `hardware_jobs.json` | Log of hardware job IDs, so re-running a cell reloads results instead of using QPU time |
 | `connect_ibm.py` | One-time IBM Quantum credential setup |

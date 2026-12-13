@@ -12,8 +12,8 @@ result per notebook on real IBM hardware with the free **Open plan** (600 s of Q
 | 02 | `02_transpilation.ipynb` | Native gates, layout and routing, optimization levels, designing for the chip | ✅ done | `02-ghz-transpile` ✅ ran (ibm_fez) | **4 s** (actual) |
 | 03 | `03_entanglement.ipynb` | Bell states, GHZ, **Estimator** and observables, CHSH inequality | ✅ done | `03-chsh` ✅ ran (ibm_marrakesh): S = 2.75 ± 0.06 | **13 s** (actual) |
 | 04 | `04_dynamic_circuits.ipynb` | Mid-circuit measurement, `if_else`, teleportation, superdense coding | ✅ done | `04-teleport` ✅ ran (ibm_fez): feed-forward beat deferred, 0.96–0.98 vs 0.94–0.96 | **7 s** (actual) |
-| 05 | `05_error_correction.ipynb` | Bit-flip repetition code, syndrome measurement, correction with `if_else`, correction vs. mitigation | ⬜ next | `05-repetition` | ~5 s |
-| 06 | `06_oracle_algorithms.ipynb` | Deutsch–Jozsa, Bernstein–Vazirani, Grover search | ⬜ | `06-grover` | ~5 s |
+| 05 | `05_error_correction.ipynb` | Bit-flip repetition code, syndrome measurement, correction with `if_else`, correction vs. mitigation | 🟨 written, simulator + FakeFez done | `05-repetition` (not run yet) | ~7 s (est.) |
+| 06 | `06_oracle_algorithms.ipynb` | Deutsch–Jozsa, Bernstein–Vazirani, Grover search | ⬜ next | `06-grover` | ~5 s |
 | 07 | `07_qft_phase_estimation.ipynb` | Quantum Fourier transform, phase estimation (Shor's building block) | ⬜ | `07-qpe` | ~5 s |
 | 08 | `08_noise_mitigation.ipynb` | Readout error, T1/T2, twirling, ZNE, `resilience_level` costs | ⬜ | `08-mitigation` | ~20–60 s ⚠️ |
 | 09 | `09_variational.ipynb` | VQE (H₂), QAOA (MaxCut): optimize on the simulator, check on hardware | ⬜ | `09-vqe-final` | ~10–20 s |
@@ -108,6 +108,7 @@ The goal is a complete record of what was learned, measured and spent.
 | 2026-12-12 | Repo pushed to GitHub (private: `amedina1570/quantum-notes`). Added notebook 05 (error correction), renumbered 05–09 → 06–10, budget-driven pacing, this logging convention. Filled the 00–02 session logs from saved outputs. Found the FakeFez Estimator memory issue while prototyping 03. |
 | 2026-12-13 | Code review of 00–02 (all run cleanly). Found the budget is a rolling 28-day window, not a fixed period; `job.usage()` shows 0 until IBM finalizes it, so added `job_cost`/`print_job_cost`. Real costs: 2 / 8 / 4 s. Hardware flags default to `False`. Fixed 02 text that contradicted its output; fixed `setup.ps1` comment. Re-executed 00–02 (free). Added a theory + "This cell" explanation before every code cell in 00–02 (27 cells; not re-run). Wrote notebook 03 (entanglement, Estimator, CHSH): simulator and FakeFez sections run, FakeFez S = 2.70 ± 0.06. Ran `03-chsh` on ibm_marrakesh: **S = 2.749 ± 0.058** (raw, 12.9σ above 2), cost 13 s. Added `run_estimator_cached` and `estimate_cost` to `qnotes.py`. |
 | 2026-12-13 | Wrote notebook 04 (dynamic circuits): active reset, teleportation dynamic vs deferred vs none, superdense coding, measurement timing (1.56 µs vs 84 ns CZ), FakeFez rehearsal. Ran `04-teleport` on ibm_fez (7 s): feed-forward teleportation beat the deferred version for all 3 states (e.g. 0.975 vs 0.941). Superdense 95–98 %. |
+| 2026-12-13 | Wrote notebook 05 (error correction): classical and bit-flip repetition codes, syndrome + `if_test` correction, p_L = 3p² − 2p³, phase-flip code, Shor and surface codes. FakeFez: correction works (0.945 vs 0.475 with an X error on d0), but the code is below break-even (0.967 vs bare 0.997; 20 CZs after routing). Hardware job `05-repetition` prepared (~7 s), not run yet. |
 
 ## How to resume
 
