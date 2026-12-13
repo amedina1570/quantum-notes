@@ -18,7 +18,9 @@ result per notebook on real IBM hardware with the free **Open plan** (600 s of Q
 | 08 | `08_noise_mitigation.ipynb` | Readout error, T1/T2, twirling, ZNE, `resilience_level` costs | ✅ done | `08-readout`, `08-res0/1/2` ✅ ran (ibm_fez): TREX free and effective, ZNE 2.2× cost and overshoots | **25 s** (actual) |
 | 09 | `09_variational.ipynb` | VQE (H₂), QAOA (MaxCut): optimize on the simulator, check on hardware | ✅ done | `09-vqe-raw/final`, `09-qaoa` ✅ ran (ibm_fez): VQE +91 → +48 mHa, QAOA p=2 ratio 0.88 | **16 s** (actual) |
 | 09A | `09A_vqe_followup.ipynb` | Diagnose 09's VQE error: error budget, layout calibration, live-noise prediction, term-by-term hardware test at levels 0/1/2 | 🔶 free part done | `09A-level0/1/2` prepared (~30 s) | ~30 s |
-| 10 | `10_capstone.ipynb` | Reproduce a published result (paper of your choice, to be picked) | ⬜ next | `10-…` | budget left |
+| 10 | `10_quantum_signal_processing.ipynb` | Capstone A, a paper reproduction: QSP (Low & Chuang 2017; Martyn et al. 2021) as FIR filter design on one qubit; measure low-pass responses at d = 5/13/25 | 🔶 free part done | `10-qsp` prepared (~20 s) | ~20 s |
+| 11 | `11_quantum_illumination.ipynb` | Capstone B, radar: quantum illumination (Lloyd, Science 2008), qubit toy model; entangled vs unentangled probe, ROC curves | ⬜ next | `11-…` | ~30 s |
+| 12 | `12_heisenberg_phase_estimation.ipynb` | Capstone C, radar: Heisenberg-limited phase estimation (Higgins et al., Nature 2007) ≈ Doppler estimation; 1/N vs 1/√N, ambiguity resolution like staggered PRFs | ⬜ | `12-…` | ~40 s |
 
 Update this table when you finish a notebook or run a hardware job.
 
@@ -134,6 +136,7 @@ The goal is a complete record of what was learned, measured and spent.
 | 2026-12-13 | Wrote notebook 09 (variational): VQE for H₂ exact to 0.000 mHa on the simulator; chemical accuracy would need ~137k shots per circuit per step; QAOA MaxCut (5 nodes) p = 1 / p = 2 ratio 0.822 / 0.925; FakeFez VQE +7 mHa, QAOA p = 2 0.890. Hardware: 3 jobs prepared (`09-vqe-raw`, `09-vqe-final`, `09-qaoa`), not run yet. |
 | 2026-12-13 | Ran `08-res0/1/2` (5 / 5 / 11 s): TREX lifts GHZ ⟨X^n⟩ by 0.12–0.21 at no extra cost; ZNE costs 2.2× and overshoots above 1. Ran `09-vqe-raw/final` (+91.5 → +48.5 mHa; far worse than FakeFez) and `09-qaoa` (p = 2 ratio 0.881, P(optimal) 0.614, matching FakeFez). Logs for 08 and 09 written. Total used: 91 s of 600 s. |
 | 2026-12-13 | Wrote notebook 09A (VQE follow-up). Free diagnosis: an error of +91.5 mHa needs ~11 % depolarizing noise or ~5.5 % readout error per qubit. Today's auto layout on ibm_fez is q132–q131, and **q131 has 9.5 % readout error (P(0\|1) 12.4 %)**, 9× the chip median. The live-calibration noise model predicts **+84 mHa** for that layout (75 mHa of it in the ZI term), vs +10.9 mHa for the best-scored pair q143–q144. Hardware test prepared (`09A-level0/1/2`, ~30 s), not run yet. Capstone 10 changed to reproducing a paper result. |
+| 2026-12-13 | Capstone chosen to match the user's radar/DSP background: three paper reproductions (10 QSP, 11 quantum illumination, 12 Heisenberg phase estimation), ~90 s together. Wrote notebook 10 (QSP): \|P(θ)\|² verified as a zero-phase FIR with 2d+1 taps (FFT) and P(a) as a degree-d polynomial with parity d mod 2. Low-pass designs (pass ≤ π/3, stop ≥ π/2) by symmetric-phase BFGS (20 restarts needed): stopband max −4.7 / −11.7 / −21.4 dB at d = 5/13/25, exponential convergence. FakeFez on the best single qubit: d = 25 is limited to about −19 dB (noise floor), vs −30 dB designed. Hardware job `10-qsp` prepared (~20 s), not run yet. |
 
 ## How to resume
 
