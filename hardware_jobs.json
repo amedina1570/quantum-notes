@@ -61,5 +61,47 @@
     "submitted": "2026-12-13T11:06:32",
     "qpu_seconds": 4,
     "ran_utc": "2026-12-13T17:06"
+  },
+  "08-res0": {
+    "job_id": "dcfd5lfamn1s73asorhg",
+    "backend": "ibm_fez",
+    "submitted": "2026-12-13T11:16:06",
+    "qpu_seconds": 5,
+    "ran_utc": "2026-12-13T17:16"
+  },
+  "08-res1": {
+    "job_id": "dcfd60dorb1c738v2oug",
+    "backend": "ibm_fez",
+    "submitted": "2026-12-13T11:16:49",
+    "qpu_seconds": 5,
+    "ran_utc": "2026-12-13T17:16"
+  },
+  "08-res2": {
+    "job_id": "dcfd63597ukc738tnuig",
+    "backend": "ibm_fez",
+    "submitted": "2026-12-13T11:17:00",
+    "qpu_seconds": 11,
+    "ran_utc": "2026-12-13T17:17"
+  },
+  "09-vqe-raw": {
+    "job_id": "dcfd7clorb1c738v2qlg",
+    "backend": "ibm_fez",
+    "submitted": "2026-12-13T11:19:46",
+    "qpu_seconds": 5,
+    "ran_utc": "2026-12-13T17:19"
+  },
+  "09-vqe-final": {
+    "job_id": "dcfd7f597ukc738to040",
+    "backend": "ibm_fez",
+    "submitted": "2026-12-13T11:19:56",
+    "qpu_seconds": 6,
+    "ran_utc": "2026-12-13T17:19"
+  },
+  "09-qaoa": {
+    "job_id": "dcfd7hnamn1s73asotkg",
+    "backend": "ibm_fez",
+    "submitted": "2026-12-13T11:20:07",
+    "qpu_seconds": 5,
+    "ran_utc": "2026-12-13T17:20"
   }
 }

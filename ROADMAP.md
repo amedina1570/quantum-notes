@@ -15,8 +15,8 @@ result per notebook on real IBM hardware with the free **Open plan** (600 s of Q
 | 05 | `05_error_correction.ipynb` | Bit-flip repetition code, syndrome measurement, correction with `if_else`, correction vs. mitigation | ✅ done | `05-repetition` ✅ ran (ibm_marrakesh): correction works (0.81 vs 0.47), below break-even (0.83 vs bare 0.99) | **7 s** (actual) |
 | 06 | `06_oracle_algorithms.ipynb` | Deutsch–Jozsa, Bernstein–Vazirani, Grover search | ✅ done | `06-grover` ✅ ran (ibm_fez): DJ 99 %, BV 90 %, Grover n=3 k=2 77 % (random 12.5 %) | **5 s** (actual) |
 | 07 | `07_qft_phase_estimation.ipynb` | Quantum Fourier transform, phase estimation (Shor's building block) | ✅ done | `07-qpe` ✅ ran (ibm_marrakesh): QPE 82 % (φ=¼), **factored 15** (r = 4 in 47.5 % of shots) | **4 s** (actual) |
-| 08 | `08_noise_mitigation.ipynb` | Readout error, T1/T2, twirling, ZNE, `resilience_level` costs | 🟨 written, simulator + FakeFez done | `08-readout` ✅ ran (ibm_fez): 1→0 larger on 10/10 qubits; `08-res0/1/2` not run yet | ~30–40 s (est.) ⚠️ |
-| 09 | `09_variational.ipynb` | VQE (H₂), QAOA (MaxCut): optimize on the simulator, check on hardware | 🟨 written, simulator + FakeFez done | `09-vqe-raw`, `09-vqe-final`, `09-qaoa` (not run yet) | ~15–20 s (est.) |
+| 08 | `08_noise_mitigation.ipynb` | Readout error, T1/T2, twirling, ZNE, `resilience_level` costs | ✅ done | `08-readout`, `08-res0/1/2` ✅ ran (ibm_fez): TREX free and effective, ZNE 2.2× cost and overshoots | **25 s** (actual) |
+| 09 | `09_variational.ipynb` | VQE (H₂), QAOA (MaxCut): optimize on the simulator, check on hardware | ✅ done | `09-vqe-raw/final`, `09-qaoa` ✅ ran (ibm_fez): VQE +91 → +48 mHa, QAOA p=2 ratio 0.88 | **16 s** (actual) |
 | 10 | `10_capstone.ipynb` | Your choice: a larger-scale experiment (e.g. 20–50-qubit GHZ, Ising dynamics) | ⬜ next | `10-…` | budget left |
 
 Update this table when you finish a notebook or run a hardware job.
@@ -74,7 +74,8 @@ exactly 28 days after it ran. There is no single reset date: budget frees up job
   wait until enough older jobs roll off (the ledger below shows when).
 - **Waiting a few days is fine.** Notebook 08 (mitigation) is the only big spender; run it when most of the
   600 s is free.
-- **Cost model** (from the 00–02 jobs): about **2 s per job + ~0.3 s per 1,000 shots**. Estimate before submitting.
+- **Cost model** (from the 00–02 jobs, confirmed through 09): about **2 s per job + ~0.3 s per 1,000 shots**. Estimate before submitting.
+  Estimator resilience: **level 1 (TREX) costs about the same as level 0; level 2 (ZNE) about 2.2×** (measured in 08).
 - Rough plan: 03–07 (~35–45 s in total) fit easily alongside what's used; 08, 09 and the capstone use the rest.
 
 **Hardware ledger** (actual cost from `print_job_cost(job)`; frees up = ran + 28 days):
@@ -90,7 +91,13 @@ exactly 28 days after it ran. There is no single reset date: budget frees up job
 | `06-grover` | 2026-12-13 16:45 | 6 × 2,000 | 5 s | 2027-01-10 16:45 |
 | `07-qpe` | 2026-12-13 16:53 | 4 × 2,000 | 4 s | 2027-01-10 16:53 |
 | `08-readout` | 2026-12-13 17:06 | 2 × 4,000 | 4 s | 2027-01-10 17:06 |
-| **In use now** | | | **54 s of 600 s** | |
+| `08-res0` | 2026-12-13 17:16 | 4 PUBs, level 0 | 5 s | 2027-01-10 17:16 |
+| `08-res1` | 2026-12-13 17:16 | 4 PUBs, level 1 | 5 s | 2027-01-10 17:16 |
+| `08-res2` | 2026-12-13 17:17 | 4 PUBs, level 2 | 11 s | 2027-01-10 17:17 |
+| `09-vqe-raw` | 2026-12-13 17:19 | 1 PUB, level 0 | 5 s | 2027-01-10 17:19 |
+| `09-vqe-final` | 2026-12-13 17:19 | 1 PUB, level 1 | 6 s | 2027-01-10 17:19 |
+| `09-qaoa` | 2026-12-13 17:20 | 3 × 4,000 | 5 s | 2027-01-10 17:20 |
+| **In use now** | | | **91 s of 600 s** | |
 
 ## Documentation: log everything
 
@@ -124,6 +131,7 @@ The goal is a complete record of what was learned, measured and spent.
 | 2026-12-13 | Wrote notebook 08 (noise and mitigation): noise statistics, T1 decay, readout confusion matrix (1→0 larger on 151/156 qubits), Pauli twirling, ZNE by hand (GHZ-6 ⟨X⊗6⟩: raw 0.860 → readout + ZNE 0.993), resilience levels. Hardware: 4 jobs prepared (`08-readout`, `08-res0/1/2`), not run yet. |
 | 2026-12-13 | Ran `08-readout` on ibm_fez (4 s): median P(0\|1) = 0.61 % vs P(1\|0) = 0.15 %, 1→0 larger on **10/10** qubits, which confirms the notebook 04 hypothesis. `08-res0/1/2` not submitted yet. Notebook 08 session log to update once the file is closed. |
 | 2026-12-13 | Wrote notebook 09 (variational): VQE for H₂ exact to 0.000 mHa on the simulator; chemical accuracy would need ~137k shots per circuit per step; QAOA MaxCut (5 nodes) p = 1 / p = 2 ratio 0.822 / 0.925; FakeFez VQE +7 mHa, QAOA p = 2 0.890. Hardware: 3 jobs prepared (`09-vqe-raw`, `09-vqe-final`, `09-qaoa`), not run yet. |
+| 2026-12-13 | Ran `08-res0/1/2` (5 / 5 / 11 s): TREX lifts GHZ ⟨X^n⟩ by 0.12–0.21 at no extra cost; ZNE costs 2.2× and overshoots above 1. Ran `09-vqe-raw/final` (+91.5 → +48.5 mHa; far worse than FakeFez) and `09-qaoa` (p = 2 ratio 0.881, P(optimal) 0.614, matching FakeFez). Logs for 08 and 09 written. Total used: 91 s of 600 s. |
 
 ## How to resume
 
