@@ -11,8 +11,8 @@ result per notebook on real IBM hardware with the free **Open plan** (600 s of Q
 | 01 | `01_single_qubit.ipynb` | States, gates, Bloch sphere, measurement, shots, parameter sweeps | ✅ done | `01-ry-sweep` ✅ ran (ibm_fez) | **8 s** (actual) |
 | 02 | `02_transpilation.ipynb` | Native gates, layout and routing, optimization levels, designing for the chip | ✅ done | `02-ghz-transpile` ✅ ran (ibm_fez) | **4 s** (actual) |
 | 03 | `03_entanglement.ipynb` | Bell states, GHZ, **Estimator** and observables, CHSH inequality | ✅ done | `03-chsh` ✅ ran (ibm_marrakesh): S = 2.75 ± 0.06 | **13 s** (actual) |
-| 04 | `04_dynamic_circuits.ipynb` | Mid-circuit measurement, `if_else`, teleportation, superdense coding | ⬜ next | `04-teleport` | ~5 s |
-| 05 | `05_error_correction.ipynb` | Bit-flip repetition code, syndrome measurement, correction with `if_else`, correction vs. mitigation | ⬜ | `05-repetition` | ~5 s |
+| 04 | `04_dynamic_circuits.ipynb` | Mid-circuit measurement, `if_else`, teleportation, superdense coding | 🟨 written, simulator + FakeFez done | `04-teleport` (not run yet) | ~8 s (est.) |
+| 05 | `05_error_correction.ipynb` | Bit-flip repetition code, syndrome measurement, correction with `if_else`, correction vs. mitigation | ⬜ next | `05-repetition` | ~5 s |
 | 06 | `06_oracle_algorithms.ipynb` | Deutsch–Jozsa, Bernstein–Vazirani, Grover search | ⬜ | `06-grover` | ~5 s |
 | 07 | `07_qft_phase_estimation.ipynb` | Quantum Fourier transform, phase estimation (Shor's building block) | ⬜ | `07-qpe` | ~5 s |
 | 08 | `08_noise_mitigation.ipynb` | Readout error, T1/T2, twirling, ZNE, `resilience_level` costs | ⬜ | `08-mitigation` | ~20–60 s ⚠️ |
@@ -105,6 +105,7 @@ The goal is a complete record of what was learned, measured and spent.
 | 2026-12-08 | Environment, IBM credentials, `qnotes.py` (budget check, cached Sampler jobs). Notebooks 00–02 written and run on ibm_fez. |
 | 2026-12-12 | Repo pushed to GitHub (private: `amedina1570/quantum-notes`). Added notebook 05 (error correction), renumbered 05–09 → 06–10, budget-driven pacing, this logging convention. Filled the 00–02 session logs from saved outputs. Found the FakeFez Estimator memory issue while prototyping 03. |
 | 2026-12-13 | Code review of 00–02 (all run cleanly). Found the budget is a rolling 28-day window, not a fixed period; `job.usage()` shows 0 until IBM finalizes it, so added `job_cost`/`print_job_cost`. Real costs: 2 / 8 / 4 s. Hardware flags default to `False`. Fixed 02 text that contradicted its output; fixed `setup.ps1` comment. Re-executed 00–02 (free). Added a theory + "This cell" explanation before every code cell in 00–02 (27 cells; not re-run). Wrote notebook 03 (entanglement, Estimator, CHSH): simulator and FakeFez sections run, FakeFez S = 2.70 ± 0.06. Ran `03-chsh` on ibm_marrakesh: **S = 2.749 ± 0.058** (raw, 12.9σ above 2), cost 13 s. Added `run_estimator_cached` and `estimate_cost` to `qnotes.py`. |
+| 2026-12-13 | Wrote notebook 04 (dynamic circuits): active reset, teleportation dynamic vs deferred vs none, superdense coding, measurement timing (1.56 µs vs 84 ns CZ), FakeFez rehearsal. Hardware job `04-teleport` prepared (~8 s), not run yet. |
 
 ## How to resume
 
