@@ -10,7 +10,7 @@ result per notebook on real IBM hardware with the free **Open plan** (600 s of Q
 | 00 | `00_getting_started.ipynb` | Setup, Bell state, first hardware run | ✅ done | `bell-1024` ✅ ran (ibm_fez) | **2 s** (actual) |
 | 01 | `01_single_qubit.ipynb` | States, gates, Bloch sphere, measurement, shots, parameter sweeps | ✅ done | `01-ry-sweep` ✅ ran (ibm_fez) | **8 s** (actual) |
 | 02 | `02_transpilation.ipynb` | Native gates, layout and routing, optimization levels, designing for the chip | ✅ done | `02-ghz-transpile` ✅ ran (ibm_fez) | **4 s** (actual) |
-| 03 | `03_entanglement.ipynb` | Bell states, GHZ, **Estimator** and observables, CHSH inequality | ⬜ next | `03-chsh` | ~15 s (see plan) |
+| 03 | `03_entanglement.ipynb` | Bell states, GHZ, **Estimator** and observables, CHSH inequality | 🟨 written, simulator + FakeFez done | `03-chsh` (not run yet) | ~14 s (est.) |
 | 04 | `04_dynamic_circuits.ipynb` | Mid-circuit measurement, `if_else`, teleportation, superdense coding | ⬜ | `04-teleport` | ~5 s |
 | 05 | `05_error_correction.ipynb` | Bit-flip repetition code, syndrome measurement, correction with `if_else`, correction vs. mitigation | ⬜ | `05-repetition` | ~5 s |
 | 06 | `06_oracle_algorithms.ipynb` | Deutsch–Jozsa, Bernstein–Vazirani, Grover search | ⬜ | `06-grover` | ~5 s |
@@ -30,8 +30,8 @@ FakeFez, then in one Estimator job on hardware.
 ⚠️ Cost: the Estimator runs one circuit per measurement basis per angle (4 bases × 16 angles = 64 circuits), which
 could take 30–60 s at the default precision. Set `default_precision` ≈ 0.04 (~625 shots per circuit, ~40k shots in all):
 S ≈ 2.6 stays clearly above 2, for ~15 s by the cost model below.
-Known issue to solve: on FakeFez, the runtime Estimator tried to simulate all 156 qubits and ran out of memory.
-Either compute ⟨ZZ⟩ etc. from Sampler counts, or simulate only the qubits the circuit uses.
+Solved: on FakeFez, use `BackendEstimatorV2(backend=AerSimulator.from_backend(fake))`. The runtime Estimator's local mode
+tried to simulate all 156 qubits and ran out of memory. FakeFez result: S = 2.70 ± 0.06.
 
 **04 · Dynamic circuits.** ibm_fez supports `if_else`, mid-circuit `measure` and `reset` (see 02's native operation list).
 Quantum teleportation with real classical feed-forward, and superdense coding. How a mid-circuit measurement
@@ -103,7 +103,7 @@ The goal is a complete record of what was learned, measured and spent.
 |------|--------------|
 | 2026-12-08 | Environment, IBM credentials, `qnotes.py` (budget check, cached Sampler jobs). Notebooks 00–02 written and run on ibm_fez. |
 | 2026-12-12 | Repo pushed to GitHub (private: `amedina1570/quantum-notes`). Added notebook 05 (error correction), renumbered 05–09 → 06–10, budget-driven pacing, this logging convention. Filled the 00–02 session logs from saved outputs. Found the FakeFez Estimator memory issue while prototyping 03. |
-| 2026-12-13 | Code review of 00–02 (all run cleanly). Found the budget is a rolling 28-day window, not a fixed period; `job.usage()` shows 0 until IBM finalizes it, so added `job_cost`/`print_job_cost`. Real costs: 2 / 8 / 4 s. Hardware flags default to `False`. Fixed 02 text that contradicted its output; fixed `setup.ps1` comment. Re-executed 00–02 (free). Added a theory + "This cell" explanation before every code cell in 00–02 (27 cells; not re-run). |
+| 2026-12-13 | Code review of 00–02 (all run cleanly). Found the budget is a rolling 28-day window, not a fixed period; `job.usage()` shows 0 until IBM finalizes it, so added `job_cost`/`print_job_cost`. Real costs: 2 / 8 / 4 s. Hardware flags default to `False`. Fixed 02 text that contradicted its output; fixed `setup.ps1` comment. Re-executed 00–02 (free). Added a theory + "This cell" explanation before every code cell in 00–02 (27 cells; not re-run). Wrote notebook 03 (entanglement, Estimator, CHSH): simulator and FakeFez sections run, FakeFez S = 2.70 ± 0.06; hardware job not run yet. Added `run_estimator_cached` and `estimate_cost` to `qnotes.py`. |
 
 ## How to resume
 
@@ -118,7 +118,7 @@ Each notebook follows the same pattern: **ideal simulator → FakeFez (noisy, fr
 ## QPU budget rules (Open plan: 600 s per rolling 28 days)
 
 - Check the balance first: `show_usage(service)` from `qnotes.py` (free).
-- Submit only through `run_sampler_cached(...)` from `qnotes.py`. It checks the budget, caps each job
+- Submit only through `run_sampler_cached(...)` or `run_estimator_cached(...)` from `qnotes.py`. It checks the budget, caps each job
   (`max_seconds`), and saves the job ID in `hardware_jobs.json`, so re-running a cell reloads the result for free.
 - Job labels start with the notebook number (`03-chsh`); a new experiment needs a new label.
 - Put many circuits or parameter values in **one** job; 1k–4k shots; `resilience_level` 0–1 unless you're in notebook 08.
@@ -130,12 +130,11 @@ Each notebook follows the same pattern: **ideal simulator → FakeFez (noisy, fr
 
 | File | Purpose |
 |------|---------|
-| `qnotes.py` | Shared helpers: `show_usage`, `run_sampler_cached` (budget check, cap, saved jobs), `job_cost` / `print_job_cost` |
+| `qnotes.py` | Shared helpers: `show_usage`, `run_sampler_cached` / `run_estimator_cached` (budget check, cap, saved jobs), `estimate_cost`, `job_cost` / `print_job_cost` |
 | `hardware_jobs.json` | Saved hardware jobs by label (created on first run; no secrets) |
 | `connect_ibm.py` | Saves IBM credentials to `~/.qiskit/qiskit-ibm.json` (never stored in this folder) |
 | `setup.ps1`, `run_jupyter.ps1`, `requirements.txt` | Environment setup and launch |
 
-**To-do:** `qnotes.py` only wraps the Sampler. Add a matching `run_estimator_cached` when building 03.
 
 ## Further reading
 
