@@ -40,5 +40,12 @@
     "submitted": "2026-12-13T10:21:59",
     "qpu_seconds": 7,
     "ran_utc": "2026-12-13T16:22"
+  },
+  "06-grover": {
+    "job_id": "dcfcn70m0k8s738nldm0",
+    "backend": "ibm_fez",
+    "submitted": "2026-12-13T10:45:16",
+    "qpu_seconds": 5,
+    "ran_utc": "2026-12-13T16:45"
   }
 }
