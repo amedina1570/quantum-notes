@@ -61,7 +61,7 @@ print(counts)
 plot_histogram(counts)
 ```
 
-    {'00': 503, '11': 521}
+    {'11': 514, '00': 510}
     
 
 
@@ -94,7 +94,7 @@ for b in service.backends(operational=True, simulator=False):
     print(f"{b.name:<20} {b.num_qubits:>4} qubits  queue: {b.status().pending_jobs}")
 ```
 
-    ibm_fez               156 qubits  queue: 2
+    ibm_fez               156 qubits  queue: 0
     
 
     ibm_kingston          156 qubits  queue: 0
@@ -124,7 +124,7 @@ def show_usage():
 show_usage();
 ```
 
-    QPU time used in the last 28 days: 14 s of 600 s (586 s left)
+    QPU time used in the last 28 days: 169 s of 600 s (431 s left)
     Window: 2026-11-15 -> now (rolling: a job frees up 28 days after it ran)
     
 
@@ -161,7 +161,7 @@ plot_histogram([counts, fake_counts], legend=["ideal simulator", "FakeFez (noisy
     depth on chip: 7 | gates: {'rz': 5, 'sx': 3, 'measure': 2, 'cz': 1, 'barrier': 1}
     
 
-    {'00': 536, '11': 478, '10': 6, '01': 4}
+    {'00': 554, '11': 464, '10': 3, '01': 3}
     
 
 
@@ -187,49 +187,26 @@ Safe to re-run: each result is saved by `JOB_LABEL` in `hardware_jobs.json`. A l
 `max_execution_time` is a safety cap: IBM stops the job if it would use more QPU seconds than that.
 The job ID is saved in `hardware_jobs.json` under `JOB_LABEL`, so re-running the cell reloads the result instead of submitting again.
 
+All of this is wrapped in `run_sampler_cached` from `qnotes.py`, the helper every later notebook uses. It also checks the remaining budget before submitting, and explains instead of failing if a saved job belongs to a different IBM account.
+
 **This cell:** reloads the saved job, or submits a new one if `RUN_ON_HARDWARE` is True and the label is new. It then plots the hardware counts next to the simulator's and prints the QPU time charged.
 
 
 ```python
-import json
-from datetime import datetime
-from pathlib import Path
-from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
-from qiskit_ibm_runtime import SamplerV2 as Sampler
+from qnotes import run_sampler_cached, print_job_cost
 
 RUN_ON_HARDWARE = False  # set True to submit; only a NEW label spends QPU time (saved labels reload either way)
 JOB_LABEL = "bell-1024"   # same label = reuse saved result; new label = new job
 MAX_SECONDS = 30          # hard cap on QPU time for this job
 
-jobs_file = Path("hardware_jobs.json")
-jobs = json.loads(jobs_file.read_text()) if jobs_file.exists() else {}
-
-job = None
-if JOB_LABEL in jobs:
-    job = service.job(jobs[JOB_LABEL]["job_id"])
-    print(f"Reusing saved job '{JOB_LABEL}' ({job.job_id()}): no QPU time spent.")
-elif RUN_ON_HARDWARE:
-    if show_usage()["usage_remaining_seconds"] < MAX_SECONDS:
-        raise RuntimeError("Less QPU time left than this job's cap; not submitting.")
-    backend = service.least_busy(operational=True, simulator=False)
-    print("Using", backend.name)
-    isa_qc = generate_preset_pass_manager(optimization_level=3, backend=backend).run(qc)
-    sampler = Sampler(mode=backend)
-    sampler.options.max_execution_time = MAX_SECONDS
-    job = sampler.run([isa_qc], shots=1024)
-    jobs[JOB_LABEL] = {"job_id": job.job_id(), "backend": backend.name,
-                       "submitted": datetime.now().isoformat(timespec="seconds")}
-    jobs_file.write_text(json.dumps(jobs, indent=2))
-    print(f"Submitted {job.job_id()}; saved as '{JOB_LABEL}', so re-running will not resubmit.")
-else:
-    print("RUN_ON_HARDWARE is False and this label has no saved job: nothing sent.")
-
+# least-busy backend, transpile at level 3, submit with the cap, save the job ID under JOB_LABEL
+job, backend_name = run_sampler_cached(service, JOB_LABEL, [qc], run=RUN_ON_HARDWARE,
+                                       shots=1024, max_seconds=MAX_SECONDS)
 if job is not None:
     print("Status:", job.status(), "(waiting in the queue is free)")
     hw_counts = job.result()[0].data.meas.get_counts()
-    from qnotes import print_job_cost
     print_job_cost(job)       # job.usage() would show 0 until IBM finalizes the cost
-    display(plot_histogram([counts, hw_counts], legend=["simulator", jobs[JOB_LABEL]["backend"]]))
+    display(plot_histogram([counts, hw_counts], legend=["simulator", backend_name]))
 ```
 
     Reusing saved job 'bell-1024' (dcccdbntgevs73f0jhjg): no QPU time spent.
@@ -237,6 +214,7 @@ if job is not None:
     
 
     QPU time charged for this job: 2 s
+    Session-log line: hardware `bell-1024` on ibm_fez (job `dcccdbntgevs73f0jhjg`, ran 2026-12-09 03:10 UTC), cost 2 s.
     
 
 
@@ -262,6 +240,7 @@ Open plan runs in *job mode* (no sessions/batches).
 - `RUN_ON_HARDWARE` now defaults to `False`, so a new label can't be sent by accident; a saved label still reloads.
 - Re-executed the notebook (free). Simulator counts differ from 12-08 because shots are random.
 - Added a theory and "This cell" explanation before each of the 6 code cells. Not re-executed: code and outputs unchanged.
+- 2026-12-13 (maintenance): the hardware cell now uses `run_sampler_cached` from `qnotes.py`, like every later notebook (same label, shots and cap). It explains instead of crashing when a saved job belongs to another IBM account. Re-executed; the saved `bell-1024` job reloaded at no QPU cost.
 
 
 ```python
