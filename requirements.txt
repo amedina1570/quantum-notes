@@ -6,3 +6,6 @@ pylatexenc
 jupyterlab
 ipykernel
 sympy
+
+# docs build only (tools/build_docs.py): pandoc binary for the Markdown -> LaTeX conversion
+pypandoc_binary

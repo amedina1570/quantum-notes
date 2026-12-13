@@ -1,0 +1,8 @@
+% Fonts for the capstone report (lualatex): Cambria text, Consolas code, symbol fallback.
+\directlua{luaotfload.add_fallback("qfb", {"Segoe UI Symbol:mode=harf;", "Cambria Math:mode=harf;", "Segoe UI:mode=harf;"})}
+\setmainfont{Cambria}[RawFeature={fallback=qfb}]
+\setmonofont{Consolas}[Scale=0.85, RawFeature={fallback=qfb}]
+\usepackage{float}
+\let\origfigure\figure
+\let\endorigfigure\endfigure
+\renewenvironment{figure}[1][2] {\origfigure[H]} {\endorigfigure}
