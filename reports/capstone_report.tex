@@ -67,10 +67,17 @@
 \setlength{\emergencystretch}{3em} % prevent overfull lines
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-% Fonts for the capstone report (lualatex): Cambria text, Consolas code, symbol fallback.
-\directlua{luaotfload.add_fallback("qfb", {"Segoe UI Symbol:mode=harf;", "Cambria Math:mode=harf;", "Segoe UI:mode=harf;"})}
-\setmainfont{Cambria}[RawFeature={fallback=qfb}]
-\setmonofont{Consolas}[Scale=0.85, RawFeature={fallback=qfb}]
+% Fonts: Windows system fonts when available, otherwise DejaVu (TinyTeX package "dejavu").
+% Code font must have box-drawing characters (circuit diagrams); fallbacks cover arrows, ⊗, ⟨⟩, ⚠ ...
+\IfFontExistsTF{Cambria}{%
+  \directlua{luaotfload.add_fallback("qfb", {"Segoe UI Symbol:mode=harf;", "Cambria Math:mode=harf;", "Segoe UI:mode=harf;"})}%
+  \setmainfont{Cambria}[RawFeature={fallback=qfb}]%
+  \setmonofont{Consolas}[Scale=0.85, RawFeature={fallback=qfb}]%
+}{%
+  \directlua{luaotfload.add_fallback("qfb", {"DejaVu Sans:mode=harf;", "DejaVu Sans Mono:mode=harf;"})}%
+  \setmainfont{DejaVu Serif}[Scale=0.92, RawFeature={fallback=qfb}]%
+  \setmonofont{DejaVu Sans Mono}[Scale=0.85, RawFeature={fallback=qfb}]%
+}
 \usepackage{float}
 \let\origfigure\figure
 \let\endorigfigure\endfigure
@@ -134,8 +141,8 @@ Hardware outcome
 & FIR filter design & Designed low-pass responses reproduced; hardware
 noise floor about −15 dB \\
 11 & Quantum illumination (Lloyd 2008) & Target detection in bright
-clutter & Entangled-probe advantage 1.44× / 1.66× (ideal 1.5×) at η =
-0.2 / 0.4 \\
+clutter & Entangled-probe advantage 1.48× / 1.44× / 1.66× (ideal 1.5×)
+at η = 0.1 / 0.2 / 0.4 \\
 12 & Heisenberg-limited phase estimation (Higgins et al.~2007, 2009) &
 Doppler estimation with staggered CPIs & Error scaling \(N^{-0.84}\)
 (ideal \(N^{-0.91}\), classical averaging \(N^{-0.5}\)); 3.9× below the
@@ -146,7 +153,8 @@ uncalibrated error on its neighbour \\
 \end{longtable}
 }
 
-All four together used \textbf{78 s of quantum-processor time}. The
+All four together used \textbf{97 s of quantum-processor time},
+including a 16,000-shot follow-up to settle the weakest-target case. The
 common lessons:
 
 \begin{itemize}
@@ -440,7 +448,10 @@ measured ratio (ideal 1.5)
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-0.1 & 0.075 / 0.066 & 0.050 / 0.055 & 1.20 (about 1σ, inconclusive) \\
+0.1, first run & 0.075 / 0.066 & 0.050 / 0.055 & 1.19 (0.7σ,
+inconclusive) \\
+0.1, follow-up (16,000 shots) & 0.075 / 0.068 & 0.050 / 0.046 &
+\textbf{1.48} (gap 3.0σ) \\
 0.2 & 0.150 / 0.143 & 0.100 / 0.099 & \textbf{1.44} \\
 0.4 & 0.300 / 0.287 & 0.200 / 0.173 & \textbf{1.66} \\
 \end{longtable}
@@ -460,12 +471,17 @@ model (dotted).}
 \tightlist
 \item
   The quantum-illumination advantage \textbf{reproduces on hardware} at
-  η ≥ 0.2, with the predicted size.
+  every reflectivity tested, with the predicted size.
 \item
   False-alarm rates matched the ideal (0.254 vs 0.25, and 0.507 vs
   0.50).
 \item
-  The weakest target needs about 4× more shots for a clear result.
+  \textbf{The weakest target needed more shots.} At η = 0.1 the first
+  run (4,000 shots) was inconclusive: its unentangled value fluctuated
+  up by 0.7σ and hid the gap. A 16,000-shot follow-up on the same qubits
+  gave a ratio of 1.48 at 3.0σ, and 2.70× fewer probes for \(P_d = 0.9\)
+  at \(P_{fa} = 10^{-3}\) (ideal 2.78). The entangled probe kept about
+  91--95 \% of its ideal \(P_d - P_{fa}\) at every η.
 \end{itemize}
 
 \textbf{Caveat.} This is a qubit toy model of the mechanism. Real
@@ -580,9 +596,10 @@ measured contrast versus CPI length m (right).}
   how sensitive the measurement is.
 \item
   \textbf{Statistics need care.} Gross errors dominate circular variance
-  (phase estimation), and small effects need many shots (illumination at
-  η = 0.1). The same caution applies as for low-P\_fa radar detection
-  estimates.
+  (phase estimation), and small effects need many shots: at η = 0.1 a
+  0.7σ fluctuation made the illumination advantage look absent until 4×
+  more shots showed it at 3σ. The same caution applies as for low-P\_fa
+  radar detection estimates.
 \item
   \textbf{The quantum advantages are real but modest on a qubit scale:}
 
@@ -625,12 +642,14 @@ QPU time
 jobs, 2 layouts × 5 observables & 7 + 8 + 18 s \\
 \texttt{10-qsp} & ibm\_fez q147 & 99 circuits × 600 shots & 18 s \\
 \texttt{11-qi} & ibm\_fez q143--146 & 8 circuits × 4,000 shots & 11 s \\
+\texttt{11-qi-eta01} & ibm\_fez q143--146 & 4 circuits × 16,000 shots (η
+= 0.1 follow-up) & 19 s \\
 \texttt{12-hl} & ibm\_fez q147 & 336 circuits × 150 shots & 16 s \\
-\textbf{Total} & & & \textbf{78 s} \\
+\textbf{Total} & & & \textbf{97 s} \\
 \end{longtable}
 }
 
-All jobs ran on 2026-12-13. The full project (notebooks 00--12) used 169
+All jobs ran on 2026-12-13. The full project (notebooks 00--12) used 188
 s of the 600 s budget.
 
 \subsection{Appendix B. Where to find the

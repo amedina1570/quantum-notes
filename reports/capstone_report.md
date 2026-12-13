@@ -11,11 +11,11 @@ This report summarizes the four capstone experiments of a self-study project in 
 | # | Experiment | Radar/DSP analogue | Hardware outcome |
 |---|---|---|---|
 | 10 | Quantum signal processing (Low & Chuang 2017; Martyn et al. 2021) | FIR filter design | Designed low-pass responses reproduced; hardware noise floor about −15 dB |
-| 11 | Quantum illumination (Lloyd 2008) | Target detection in bright clutter | Entangled-probe advantage 1.44× / 1.66× (ideal 1.5×) at η = 0.2 / 0.4 |
+| 11 | Quantum illumination (Lloyd 2008) | Target detection in bright clutter | Entangled-probe advantage 1.48× / 1.44× / 1.66× (ideal 1.5×) at η = 0.1 / 0.2 / 0.4 |
 | 12 | Heisenberg-limited phase estimation (Higgins et al. 2007, 2009) | Doppler estimation with staggered CPIs | Error scaling $N^{-0.84}$ (ideal $N^{-0.91}$, classical averaging $N^{-0.5}$); 3.9× below the averaging limit |
 | 09A | Diagnosis of a failed VQE energy measurement | Receiver fault isolation | Cause found: one qubit with 9.5 % readout error, plus an uncalibrated error on its neighbour |
 
-All four together used **78 s of quantum-processor time**. The common lessons:
+All four together used **97 s of quantum-processor time**, including a 16,000-shot follow-up to settle the weakest-target case. The common lessons:
 
 - Calibration-aware qubit selection matters as much as the algorithm.
 - Calibration-based noise models were optimistic in every case.
@@ -116,16 +116,17 @@ The budget is 600 s of processor time per rolling 28-day window, so every experi
 
 | η | entangled $P_d - P_{fa}$ (ideal / measured) | unentangled $P_d - P_{fa}$ (ideal / measured) | measured ratio (ideal 1.5) |
 |---|---|---|---|
-| 0.1 | 0.075 / 0.066 | 0.050 / 0.055 | 1.20 (about 1σ, inconclusive) |
+| 0.1, first run | 0.075 / 0.066 | 0.050 / 0.055 | 1.19 (0.7σ, inconclusive) |
+| 0.1, follow-up (16,000 shots) | 0.075 / 0.068 | 0.050 / 0.046 | **1.48** (gap 3.0σ) |
 | 0.2 | 0.150 / 0.143 | 0.100 / 0.099 | **1.44** |
 | 0.4 | 0.300 / 0.287 | 0.200 / 0.173 | **1.66** |
 
 ![Empirical ROC curves from hardware shots (blocks of N = 40 probes), entangled (blue) vs unentangled (orange), with the binomial model (dotted).](../docs/markdown/11_quantum_illumination_files/11_quantum_illumination_25_3.png)
 
 **Findings.**
-- The quantum-illumination advantage **reproduces on hardware** at η ≥ 0.2, with the predicted size.
+- The quantum-illumination advantage **reproduces on hardware** at every reflectivity tested, with the predicted size.
 - False-alarm rates matched the ideal (0.254 vs 0.25, and 0.507 vs 0.50).
-- The weakest target needs about 4× more shots for a clear result.
+- **The weakest target needed more shots.** At η = 0.1 the first run (4,000 shots) was inconclusive: its unentangled value fluctuated up by 0.7σ and hid the gap. A 16,000-shot follow-up on the same qubits gave a ratio of 1.48 at 3.0σ, and 2.70× fewer probes for $P_d = 0.9$ at $P_{fa} = 10^{-3}$ (ideal 2.78). The entangled probe kept about 91–95 % of its ideal $P_d - P_{fa}$ at every η.
 
 **Caveat.** This is a qubit toy model of the mechanism. Real quantum radar uses microwave fields; its advantage is limited to very low signal levels and needs receivers that are hard to build, and its practical value is debated.
 
@@ -164,7 +165,7 @@ Each pass was forced to be a real pulse pair on the hardware, so the resource co
 1. **Select qubits from fresh calibration.** A single bad qubit cost a factor of 35 in accuracy (+92 vs +2.6 mHa). Scoring and pinning qubits is cheap and was decisive in every later experiment.
 2. **Calibration-based noise models are optimistic.** They under-predicted the error every time. The VQE energy came out at +37 vs +11 mHa predicted by a model built from the live calibration. FakeFez, the stored calibration snapshot, predicted a −19 dB QSP floor (measured −15 dB) and a phase-estimation contrast of 0.97 at m = 64 (measured 0.87). Expect real hardware to be several dB worse than the model.
 3. **Processing gain stops at a pulse-count floor.** Deeper circuits buy sharper responses (QSP) or finer estimates (phase estimation) only until accumulated pulse error dominates. On this device that happened somewhere between about 26 and 128 single-qubit pulses, depending on how sensitive the measurement is.
-4. **Statistics need care.** Gross errors dominate circular variance (phase estimation), and small effects need many shots (illumination at η = 0.1). The same caution applies as for low-P_fa radar detection estimates.
+4. **Statistics need care.** Gross errors dominate circular variance (phase estimation), and small effects need many shots: at η = 0.1 a 0.7σ fluctuation made the illumination advantage look absent until 4× more shots showed it at 3σ. The same caution applies as for low-P_fa radar detection estimates.
 5. **The quantum advantages are real but modest on a qubit scale:**
    - 1.5× single-shot distinguishability and 3× error exponent (illumination);
    - a 1/N instead of 1/√N error law (phase estimation).
@@ -178,10 +179,11 @@ Each pass was forced to be a real pulse pair on the hardware, so the resource co
 | `09A-level0/1/2` | ibm_fez q131–132, q143–144 | 3 Estimator jobs, 2 layouts × 5 observables | 7 + 8 + 18 s |
 | `10-qsp` | ibm_fez q147 | 99 circuits × 600 shots | 18 s |
 | `11-qi` | ibm_fez q143–146 | 8 circuits × 4,000 shots | 11 s |
+| `11-qi-eta01` | ibm_fez q143–146 | 4 circuits × 16,000 shots (η = 0.1 follow-up) | 19 s |
 | `12-hl` | ibm_fez q147 | 336 circuits × 150 shots | 16 s |
-| **Total** | | | **78 s** |
+| **Total** | | | **97 s** |
 
-All jobs ran on 2026-12-13. The full project (notebooks 00–12) used 169 s of the 600 s budget.
+All jobs ran on 2026-12-13. The full project (notebooks 00–12) used 188 s of the 600 s budget.
 
 ## Appendix B. Where to find the details
 
