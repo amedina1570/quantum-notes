@@ -1,4 +1,5 @@
-# One-time setup: separate venv for learning (leaves the repo's dev .venv untouched).
+# One-time setup: creates this project's .venv (if missing), installs packages, registers the
+# "Python (quantum-notes)" Jupyter kernel, and saves IBM credentials to ~/.qiskit/.
 # Run from PowerShell:  cd quantum-notes ; .\setup.ps1
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot

@@ -14,12 +14,31 @@ JOBS_FILE = Path(__file__).with_name("hardware_jobs.json")
 
 
 def show_usage(service):
-    """Print and return this period's QPU usage (free to call)."""
+    """Print and return QPU usage over the last 28 days (free to call).
+
+    The Open plan's 600 s is a *rolling* 28-day window, not a fixed period: usage_period runs from
+    28 days ago to now, and each job stops counting 28 days after it ran.
+    """
     u = service.usage()
-    print(f"QPU time used: {u['usage_consumed_seconds']:.0f} s of {u['usage_limit_seconds']} s "
-          f"({u['usage_remaining_seconds']:.0f} s left)")
-    print("Period ends:", u["usage_period"]["end_time"])
+    print(f"QPU time used in the last 28 days: {u['usage_consumed_seconds']:.0f} s of "
+          f"{u['usage_limit_seconds']} s ({u['usage_remaining_seconds']:.0f} s left)")
+    print(f"Window: {u['usage_period']['start_time'][:10]} -> now (rolling; a job's time frees up 28 days after it ran)")
     return u
+
+
+def job_cost(job):
+    """QPU seconds charged for a finished job, or None if IBM hasn't finalized it yet (free to call).
+
+    Prefer this to job.usage(), which returns 0 until IBM finishes the usage calculation.
+    """
+    usage = job.metrics().get("usage") or {}
+    return usage.get("qpu_charge_time_seconds") if usage.get("status") == "complete" else None
+
+
+def print_job_cost(job):
+    cost = job_cost(job)
+    print(f"QPU time charged for this job: {cost} s" if cost is not None
+          else "QPU time for this job is not final yet: re-run later, or compare show_usage before/after.")
 
 
 def _load_jobs():

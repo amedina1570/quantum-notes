@@ -7,10 +7,10 @@ result per notebook on real IBM hardware with the free **Open plan** (600 s of Q
 
 | #  | Notebook | Topic | Status | Hardware job (label) | Est. QPU |
 |----|----------|-------|--------|----------------------|----------|
-| 00 | `00_getting_started.ipynb` | Setup, Bell state, first hardware run | ✅ done | `bell-1024` ✅ ran (ibm_fez) | ~2 s |
-| 01 | `01_single_qubit.ipynb` | States, gates, Bloch sphere, measurement, shots, parameter sweeps | ✅ done | `01-ry-sweep` ✅ ran (ibm_fez) | ~5–10 s |
-| 02 | `02_transpilation.ipynb` | Native gates, layout and routing, optimization levels, designing for the chip | ✅ done | `02-ghz-transpile` ✅ ran (ibm_fez) | ~5 s |
-| 03 | `03_entanglement.ipynb` | Bell states, GHZ, **Estimator** and observables, CHSH inequality | ⬜ next | `03-chsh` | ~10 s (see plan) |
+| 00 | `00_getting_started.ipynb` | Setup, Bell state, first hardware run | ✅ done | `bell-1024` ✅ ran (ibm_fez) | **2 s** (actual) |
+| 01 | `01_single_qubit.ipynb` | States, gates, Bloch sphere, measurement, shots, parameter sweeps | ✅ done | `01-ry-sweep` ✅ ran (ibm_fez) | **8 s** (actual) |
+| 02 | `02_transpilation.ipynb` | Native gates, layout and routing, optimization levels, designing for the chip | ✅ done | `02-ghz-transpile` ✅ ran (ibm_fez) | **4 s** (actual) |
+| 03 | `03_entanglement.ipynb` | Bell states, GHZ, **Estimator** and observables, CHSH inequality | ⬜ next | `03-chsh` | ~15 s (see plan) |
 | 04 | `04_dynamic_circuits.ipynb` | Mid-circuit measurement, `if_else`, teleportation, superdense coding | ⬜ | `04-teleport` | ~5 s |
 | 05 | `05_error_correction.ipynb` | Bit-flip repetition code, syndrome measurement, correction with `if_else`, correction vs. mitigation | ⬜ | `05-repetition` | ~5 s |
 | 06 | `06_oracle_algorithms.ipynb` | Deutsch–Jozsa, Bernstein–Vazirani, Grover search | ⬜ | `06-grover` | ~5 s |
@@ -28,7 +28,8 @@ Update this table when you finish a notebook or run a hardware job.
 The CHSH game: sweep the measurement angle and show S > 2 (no classical explanation can do that), first on
 FakeFez, then in one Estimator job on hardware.
 ⚠️ Cost: the Estimator runs one circuit per measurement basis per angle (4 bases × 16 angles = 64 circuits), which
-could take 30–60 s at the default precision. Set `default_precision` ≈ 0.04: S ≈ 2.6 stays clearly above 2 for ~10 s.
+could take 30–60 s at the default precision. Set `default_precision` ≈ 0.04 (~625 shots per circuit, ~40k shots in all):
+S ≈ 2.6 stays clearly above 2, for ~15 s by the cost model below.
 Known issue to solve: on FakeFez, the runtime Estimator tried to simulate all 156 qubits and ran out of memory.
 Either compute ⟨ZZ⟩ etc. from Sampler counts, or simulate only the qubits the circuit uses.
 
@@ -50,35 +51,39 @@ Estimating the phase of a `P(θ)` gate, and precision versus number of counting 
 
 **08 · Noise and error mitigation.** Read T1, T2 and gate errors from `backend.target`. Readout-error mitigation.
 Pauli twirling, zero-noise extrapolation (ZNE), and Estimator `resilience_level` 0/1/2.
-⚠️ Mitigation multiplies the number of circuits that run: check costs with `job.usage()`, start with tiny shot counts,
-and plan this notebook early in a fresh 28-day period.
+⚠️ Mitigation multiplies the number of circuits that run: check costs with `print_job_cost(job)`, start with tiny
+shot counts, and run it when plenty of the rolling budget is free.
 
 **09 · Variational algorithms.** Parameterized ansatz circuits, classical optimizers, VQE for the H₂ ground-state
 energy, QAOA for MaxCut on a small graph. **Rule:** run the optimization loop entirely on the simulator. Hardware only
 evaluates the final parameters (an optimizer loop on hardware would use up the budget).
 
 **10 · Capstone.** Pick one: a large GHZ state with mitigation, 1-D Ising model time evolution, or reproduce a small
-result from a paper. Use whatever budget is left in that period.
+result from a paper. Use whatever budget is free at the time.
 
 ## Pacing: driven by the QPU budget, not the calendar
 
-Work at whatever pace fits. The only fixed rule is what fits in each 28-day QPU period:
+**How the budget works (verified 2026-12-13):** the 600 s is a **rolling 28-day window**, not a fixed period
+that resets. `service.usage()` reports a window from 28 days ago to now, and each job's seconds stop counting
+exactly 28 days after it ran. There is no single reset date: budget frees up job by job.
 
 - **Simulator and FakeFez work is free at any time.** Write and test a notebook whenever you like; leave its
   hardware cell switched off until there's budget for it.
-- **Before each hardware run**, check `show_usage(service)`. If the job's cap (`max_seconds`) won't fit, wait for the reset.
-- **Waiting a few days for a reset is fine.** Notebook 08 (mitigation) should start a fresh period:
-  if a reset is close, finish other notebooks on the simulator and run 08 right after the reset.
-- Rough plan: 03–07 (~30–40 s in total) fit easily in one period; 08 gets a fresh period; 09 and the capstone use what's left.
+- **Before each hardware run**, check `show_usage(service)`. If the job's cap (`max_seconds`) won't fit,
+  wait until enough older jobs roll off (the ledger below shows when).
+- **Waiting a few days is fine.** Notebook 08 (mitigation) is the only big spender; run it when most of the
+  600 s is free.
+- **Cost model** (from the 00–02 jobs): about **2 s per job + ~0.3 s per 1,000 shots**. Estimate before submitting.
+- Rough plan: 03–07 (~35–45 s in total) fit easily alongside what's used; 08, 09 and the capstone use the rest.
 
-| Period | Dates (UTC) | Planned hardware runs | Used |
-|--------|-------------|-----------------------|------|
-| 1 | → 2026-12-09 ~03:00 | 00 (2 s), 01 (~8 s), 02 (? s) | 10 s + the 02 job |
-| 2 | 2026-12-09 → ~2027-01-06 | 03–07 | — |
-| 3 | ~2027-01-06 → ~2027-02-03 | 08, then 09–10 | — |
+**Hardware ledger** (actual cost from `print_job_cost(job)`; frees up = ran + 28 days):
 
-Confirm each period's exact end date with `show_usage` and correct this table. Per-job costs come from
-`show_usage` before and after each job: `job.usage()` printed 0 s right after the 00–02 jobs.
+| Label | Ran (UTC) | Shots | Cost | Frees up (UTC) |
+|-------|-----------|-------|------|----------------|
+| `bell-1024` | 2026-12-09 03:10 | 1 × 1,024 | 2 s | 2027-01-06 03:10 |
+| `01-ry-sweep` | 2026-12-09 03:30 | 21 × 1,000 | 8 s | 2027-01-06 03:30 |
+| `02-ghz-transpile` | 2026-12-09 03:38 | 3 × 2,000 | 4 s | 2027-01-06 03:38 |
+| **In use now** | | | **14 s of 600 s** | |
 
 ## Documentation: log everything
 
@@ -86,7 +91,7 @@ The goal is a complete record of what was learned, measured and spent.
 
 - **Each notebook ends with `## Session log`**, with one `### YYYY-MM-DD` section per working session. Record:
   - what was done, and the key numbers (simulator, FakeFez and hardware side by side);
-  - for each hardware job: label, job ID, backend, budget before/after (from `show_usage`);
+  - for each hardware job: label, job ID, backend, cost (`print_job_cost`), and a new row in the hardware ledger;
   - surprises, gotchas, open questions (later notebooks answer them, as 02 did for 00), ideas to try.
 - **Project log (below)**: one line per session for changes to the project itself (new notebooks, helpers,
   roadmap or plan changes, setup problems and fixes).
@@ -98,6 +103,7 @@ The goal is a complete record of what was learned, measured and spent.
 |------|--------------|
 | 2026-12-08 | Environment, IBM credentials, `qnotes.py` (budget check, cached Sampler jobs). Notebooks 00–02 written and run on ibm_fez. |
 | 2026-12-12 | Repo pushed to GitHub (private: `amedina1570/quantum-notes`). Added notebook 05 (error correction), renumbered 05–09 → 06–10, budget-driven pacing, this logging convention. Filled the 00–02 session logs from saved outputs. Found the FakeFez Estimator memory issue while prototyping 03. |
+| 2026-12-13 | Code review of 00–02 (all run cleanly). Found the budget is a rolling 28-day window, not a fixed period; `job.usage()` shows 0 until IBM finalizes it, so added `job_cost`/`print_job_cost`. Real costs: 2 / 8 / 4 s. Hardware flags default to `False`. Fixed 02 text that contradicted its output; fixed `setup.ps1` comment. Re-executed 00–02 (free). |
 
 ## How to resume
 
@@ -109,7 +115,7 @@ cd quantum-notes                  # wherever you cloned this repo
 
 Each notebook follows the same pattern: **ideal simulator → FakeFez (noisy, free) → one hardware job**.
 
-## QPU budget rules (Open plan: 600 s / 28 days)
+## QPU budget rules (Open plan: 600 s per rolling 28 days)
 
 - Check the balance first: `show_usage(service)` from `qnotes.py` (free).
 - Submit only through `run_sampler_cached(...)` from `qnotes.py`. It checks the budget, caps each job
@@ -117,13 +123,14 @@ Each notebook follows the same pattern: **ideal simulator → FakeFez (noisy, fr
 - Job labels start with the notebook number (`03-chsh`); a new experiment needs a new label.
 - Put many circuits or parameter values in **one** job; 1k–4k shots; `resilience_level` 0–1 unless you're in notebook 08.
 - Only QPU execution time counts. Queue time, transpiling, simulators and FakeFez are free.
-- The period resets every 28 days (see the pacing table above; `show_usage` gives the exact date).
+- No fixed reset: each job stops counting 28 days after it ran (see the hardware ledger above).
+- After a job, record its cost with `print_job_cost(job)`. `job.usage()` shows 0 until IBM finalizes the cost.
 
 ## Project files
 
 | File | Purpose |
 |------|---------|
-| `qnotes.py` | Shared helpers: `show_usage`, `run_sampler_cached` (budget check, cap, saved jobs) |
+| `qnotes.py` | Shared helpers: `show_usage`, `run_sampler_cached` (budget check, cap, saved jobs), `job_cost` / `print_job_cost` |
 | `hardware_jobs.json` | Saved hardware jobs by label (created on first run; no secrets) |
 | `connect_ibm.py` | Saves IBM credentials to `~/.qiskit/qiskit-ibm.json` (never stored in this folder) |
 | `setup.ps1`, `run_jupyter.ps1`, `requirements.txt` | Environment setup and launch |
