@@ -2,6 +2,15 @@
 Learning log with Qiskit, simulator first, then real IBM hardware.
 Keep one dated section per session at the bottom (see **Session log**).
 
+**Goal:** run one circuit, a Bell state, through the whole workflow: ideal simulator → noisy fake backend → real IBM hardware.
+
+Plan: build and simulate a Bell state → connect to IBM Quantum → rehearse on FakeFez → one small hardware job, saved so it reloads for free.
+
+**Why this matters for the capstone (notebooks 10–12):**
+- Every capstone result came from exactly this pipeline: ideal theory, then a FakeFez rehearsal, then one saved hardware job. The QSP filter responses (10), the ROC curves (11) and the 1/N scaling plot (12) were all produced this way.
+- Every quantum result is a **probability estimated from shots**: a histogram here, a measured filter response in 10, $P_d$ and $P_{fa}$ in 11. Reading counts and expecting small noise in them starts here.
+- The noise you see here (a few `01`/`10` counts) is the same hardware imperfection that later sets QSP's −15 dB floor and the contrast loss in 12.
+
 ## 1. Hello, Bell state (local simulator)
 
 **Theory: qubits, superposition and the Bell state.**

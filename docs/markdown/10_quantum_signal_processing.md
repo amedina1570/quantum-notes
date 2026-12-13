@@ -5,6 +5,8 @@
 
 **The claim.** A single qubit, driven by a "signal" rotation $W(\theta)$ interleaved with $d+1$ chosen phase rotations, responds with a **polynomial of degree $d$** in the signal. By choosing the phases, you can make that polynomial approximate almost any bounded function: a step, a sign function, a window. Martyn et al. show that Grover search, phase estimation and Hamiltonian simulation are all instances of this one idea.
 
+**Builds on:** 01 (single-qubit rotations, sweeps) · 02 (virtual `RZ`, `sx` pulse cost, `initial_layout`) · 06 (Grover as a QSP polynomial) · 07 (QFT as a DFT) · 08 (readout correction, noise floor) · 09 (optimizing circuit parameters) · 09A (best-qubit selection).
+
 **The radar/DSP view, which this notebook builds up:**
 
 | QSP | DSP |

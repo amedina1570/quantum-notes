@@ -4,6 +4,8 @@
 - S.-H. Tan et al., PRL **101**, 253601 (2008) (the Gaussian-state version, with up to 6 dB gain in error exponent);
 - S. Barzanjeh et al., Science Advances **6**, eabb0451 (2020) (a microwave experiment).
 
+**Builds on:** 03 (Bell pairs, Bell measurement, partial trace) · 04 (Bell-measurement receiver) · 05 (majority vote, i.e. binary integration) · 08 (readout asymmetry, noise) · 09A (best-chain layout).
+
 **The radar problem.** Is a weakly reflecting target present in a very bright thermal background? The transmitter sends probes, and the receiver must decide between $H_0$ (absent) and $H_1$ (present) from what comes back.
 
 **Lloyd's claim.**

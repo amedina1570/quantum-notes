@@ -5,6 +5,11 @@ This is the idea behind every fault-tolerant quantum computer.
 Plan: why quantum error correction looks impossible → the classical repetition code → the 3-qubit bit-flip code (encoding, syndrome measurement, correction with `if_test`) → the logical error rate → phase errors and the phase-flip code → where this leads (the Shor code, the surface code) → FakeFez → one hardware job: *does correction undo injected errors on a real chip?*
 Everything is free except the last section, which is switched off by default.
 
+**Why this matters for the capstone (notebooks 10–12):**
+- The capstones run on **unprotected physical qubits**. This notebook shows why: the encoded qubit was still *below break-even* on today's hardware. Every capstone error (QSP's noise floor, 12's contrast loss, 11's lost $P_d$) is raw physical error, handled by qubit selection and mitigation, not by correction.
+- **Majority voting** over repeated noisy copies is the same idea as **integrating many probes** in quantum illumination (11): count detections over $N$ probes against a threshold, i.e. binary integration in radar terms.
+- Syndrome measurement and `if_test` correction reuse the dynamic-circuit tools needed for the adaptive phase estimation of 12.
+
 ## 1. Why quantum error correction looks impossible
 Classical computers fight noise by **copying**: store a bit three times and take a majority vote. Quantum information seems to rule that out, for three reasons:
 1. **No cloning** (notebook 04): you can't copy an unknown state $\alpha|0\rangle + \beta|1\rangle$.

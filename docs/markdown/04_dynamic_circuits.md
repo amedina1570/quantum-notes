@@ -5,6 +5,11 @@ Then use it for the two classic protocols that combine entanglement with classic
 Plan: mid-circuit measurement and `if_test` → teleportation (with feed-forward, without it, and with no correction at all) → superdense coding → what a mid-circuit measurement costs on the chip → FakeFez → one hardware job that asks: *is feed-forward worth its waiting time?*
 Everything is free except the last section, which is switched off by default.
 
+**Why this matters for the capstone (notebooks 10–12):**
+- The original Heisenberg phase-estimation experiment (Higgins et al. 2007, the paper reproduced in 12) is **adaptive**: each measurement result changes the basis of the next one. On IBM hardware that's a dynamic circuit, with **mid-circuit measurement plus `if_test` feed-forward**, as here. 12 uses the non-adaptive variant; exercise 4 there sketches the adaptive one.
+- Teleportation's **Bell measurement** is the same receiver used in quantum illumination (11).
+- The measured cost of a mid-circuit measurement (about 1.5 µs, far longer than a gate) explains why adaptive protocols trade precision against decoherence. That's the same CPI-versus-coherence trade-off that sets the useful $m$ in 12.
+
 ## 1. Mid-circuit measurement and feed-forward
 
 **Theory: measuring in the middle.**

@@ -5,6 +5,12 @@ Then put them together in a small, honest version of **Shor's algorithm that fac
 Plan: the QFT and its circuit → the QFT finds periods → its cost on the chip, and the *approximate* QFT → phase estimation, and precision vs. number of qubits → order finding and factoring 15 → FakeFez → one hardware job.
 Everything is free except the last section, which is switched off by default.
 
+**Why this matters for the capstone (notebooks 10–12):**
+- **Quantum phase estimation is the direct ancestor of 12.** QPE reads a phase bit by bit with controlled-$U^{2^k}$ gates. Heisenberg-limited phase estimation keeps the same $m = 2^k$ idea but uses **one qubit and repeated passes**, and replaces the inverse QFT with classical likelihood processing. The $2^k$ ladder, and the precision-versus-bits trade-off, are the same.
+- **The QFT is the DFT on amplitudes.** The radar/DSP picture of 10 (a QSP response as an FIR filter with $2d+1$ taps) and of 12 (I/Q samples, ambiguity resolved by several CPI lengths) builds on this.
+- The **approximate QFT**, which drops small rotations, is an early example of the accuracy-versus-noise trade-off: like truncating a filter, and like choosing the QSP degree in 10.
+- The $\varphi = 1/3$ case here (no $t$-bit number represents it exactly, so results spread over neighbours) is the **resolution limit** of a fixed number of bits. 12 pushes that limit down as $1/N$ by adding more levels of the $2^k$ ladder.
+
 ## 1. The quantum Fourier transform
 
 **Theory: the discrete Fourier transform, on amplitudes.**

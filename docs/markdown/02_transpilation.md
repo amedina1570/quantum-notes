@@ -6,6 +6,11 @@ Short answer: a real chip has (1) only a few **native gates** and (2) **limited 
 The transpiler rewrites your circuit to fit both, then optimizes it, because every extra gate adds noise.
 Everything in this notebook is free except the optional last section.
 
+**Why this matters for the capstone (notebooks 10–12):**
+- **Native gates explain the cost model of every capstone.** `RZ` is *virtual* (a free frame change), while each `RX` becomes two `sx` pulses. So in QSP (10) the processing phases cost nothing, and every signal call costs 2 pulses. Accumulated pulse error is what limited the hardware to a −15 dB stopband.
+- **The transpiler optimizes away repetition.** Without the `barrier`s in 12, it would merge $m$ passes of $R_X(\phi)$ into one rotation and make the "Heisenberg" passes free and meaningless. Knowing what the transpiler does is what keeps the resource count honest.
+- **Layout matters.** The `initial_layout` option shown here is how 10–12 pin the best-calibrated qubits (and how 09A fixed the VQE). Connectivity is why 11's circuit was designed as a 4-qubit **chain**.
+
 ## 1. What the chip can actually do
 
 **Theory: the backend's `Target`.**

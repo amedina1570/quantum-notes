@@ -5,6 +5,14 @@ Then measure, on hardware, **how much each level of mitigation helps and what it
 Plan: the chip's noise numbers → watching T1 decay → readout error and how to undo it → Pauli twirling → zero-noise extrapolation by hand → the Estimator's resilience levels → hardware: a readout calibration, and the same GHZ observables at resilience levels 0, 1 and 2.
 Everything is free except section 7, which is switched off by default. ⚠️ This is the most expensive notebook: roughly 30–40 s in total, run as 4 separate jobs, so the cost of each level can be read off.
 
+**Why this matters for the capstone (notebooks 10–12):**
+- **It explains every capstone hardware result.**
+  - **Readout error:** the bad qubit q131 in 09A, and the readout correction in 10.
+  - **T1/T2 decay:** the contrast loss from 0.98 to 0.87 in 12.
+  - **Gate-error accumulation:** QSP's −15 dB floor in 10.
+- **TREX and ZNE** (resilience levels 1 and 2) are the tools that brought 09A from +37 mHa to +2.6 mHa.
+- The finding that FakeFez is a *snapshot* (and, it turned out, an optimistic one) explains why every capstone pairs a FakeFez rehearsal with a real hardware run.
+
 ## 1. The noise sources, in numbers
 
 **Theory: what goes wrong on a superconducting qubit.**

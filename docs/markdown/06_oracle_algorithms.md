@@ -5,6 +5,12 @@ The function is hidden in a black box, the **oracle**, and we count how many tim
 Plan: oracles and phase kickback → Deutsch–Jozsa (1 query instead of up to $2^{n-1}+1$) → Bernstein–Vazirani (1 query instead of $n$) → Grover search ($\sim\sqrt{N}$ queries instead of $\sim N$) → why circuit depth limits Grover on today's chips → FakeFez → one hardware job.
 Everything is free except the last section, which is switched off by default.
 
+**Why this matters for the capstone (notebooks 10–12):**
+- **Grover search is a special case of QSP.** Martyn et al. (the paper reproduced in 10) show that Grover's success amplitude $\sin((2k+1)\theta)$ is a QSP polynomial of degree $2k+1$. The **overshoot** you see here when $k$ is too large is a polynomial oscillating past its target, the same behaviour as filter ripple in 10.
+- **Phase kickback** is how a phase becomes something you can measure. It's the mechanism behind every phase rotation in QSP and every pass in 12.
+- **Query complexity** (counting calls to a black box) is the resource count used in both 10 (number of signal calls $d$) and 12 (number of passes $N$, with $1/\sqrt N$ versus $1/N$ error).
+- The depth limit found for Grover on today's chips is the first sight of the **noise floor** that later limits QSP's filter order.
+
 ## 1. Oracles and phase kickback
 
 **Theory: a function as a reversible gate.**

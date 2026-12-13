@@ -3,6 +3,12 @@
 
 Plan: exact states (free) → sampled measurements (free) → one parameter sweep on FakeFez (free) → the same sweep on real hardware (one small job).
 
+**Why this matters for the capstone (notebooks 10–12):**
+- **Notebooks 10 and 12 are single-qubit experiments.** Everything they do is rotations on the Bloch sphere (`RX`, `RZ`) followed by a measurement. That's this notebook.
+- The RY sweep here, $P(1) = \sin^2(\theta/2)$ against the angle, is the simplest **QSP filter response** (degree $d = 1$, no processing phases). It's also one **pass** of the Doppler-style phase estimation in 12. The capstones make the same plot with designed sequences.
+- **Measuring in another basis** (rotate, then measure Z) is how 12 gets its **Q channel**: $S^\dagger$ then $H$ gives a Y measurement. Together with the Z measurement (I channel), that makes I/Q readout.
+- **Shots cost precision:** the $\sqrt{p(1-p)/N}$ error bar decides how deep a QSP stopband you can see (600 shots ≈ −28 dB) and how many shots quantum illumination needs at weak reflectivity.
+
 ## 1. A qubit's state
 A qubit's state is $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$, with $|\alpha|^2 + |\beta|^2 = 1$.
 `Statevector` computes it exactly. It isn't a measurement, just the maths.

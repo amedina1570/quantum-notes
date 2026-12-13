@@ -5,6 +5,12 @@ A quantum computer can produce correlations that no classical explanation can re
 Plan: the four Bell states (exact) → telling them apart → why each qubit alone looks random → the **Estimator** and observables → GHZ coherence → the CHSH test, ideal, then on FakeFez → one Estimator job on real hardware.
 Everything is free except the last section, which is switched off by default.
 
+**Why this matters for the capstone (notebooks 10–12):**
+- **Quantum illumination (11) is built from this notebook's parts.** The entangled probe is a Bell pair $|\Phi^+\rangle$. The receiver is the **Bell measurement**, "telling the Bell states apart" (CX, then H, then measure). The target's detection is "did the return come back as $\Phi^+$?"
+- **"Each qubit alone looks random"** (the partial trace) is why the reflected signal looks exactly like thermal noise to anyone without the idler. Only the joint measurement sees the correlation.
+- **Entanglement versus correlation:** 11 shows the advantage *survives after entanglement is gone*. 12 shows Heisenberg scaling *without any entanglement*. Both need a precise idea of what entanglement is and isn't, which is what this notebook and CHSH give.
+- The **Estimator** and Pauli observables introduced here are what 09A uses to break the VQE energy into terms.
+
 ## 1. The four Bell states
 
 **Theory: the Bell basis.**

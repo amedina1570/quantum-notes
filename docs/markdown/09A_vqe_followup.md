@@ -10,6 +10,13 @@ This notebook is a **diagnosis**, run like an experiment:
 
 Everything is free except section 5, which is switched off by default (3 jobs, about 30 s).
 
+**Why this matters for the capstone (notebooks 10–12):**
+- **This notebook set the hardware method for every capstone.**
+  - Score qubits from *today's* calibration, and pin the best ones with `initial_layout`: one qubit in 10 and 12, a 4-qubit chain in 11.
+  - Never trust the automatic layout blindly.
+- **Measuring components separately** to localize an error is the same approach used to read 10's passband/stopband and 12's per-level contrast.
+- It showed that **calibration-based noise models are optimistic**. The capstones confirmed this (FakeFez said −19 dB, hardware −15 dB; contrast 0.97 predicted, 0.87 measured), so hardware results are expected to be several dB worse than simulation.
+
 ## 1. Recap: the circuit and its energy, term by term
 
 **Theory: the energy is a weighted sum.**

@@ -6,6 +6,8 @@ We use its **non-adaptive** variant from the follow-up, B. L. Higgins et al., *D
 - Independent single passes give the **standard quantum limit (SQL)**, $\Delta\phi \propto 1/\sqrt N$: the familiar averaging of noise.
 - Passing one probe through the element $m = 1, 2, 4, \dots$ times, and combining the results cleverly, reaches the **Heisenberg limit**, $\Delta\phi \propto 1/N$. No entanglement is needed, just repeated passes of a single qubit.
 
+**Builds on:** 01 (I/Q via Z and Y measurements, shot noise) · 02 (barriers keep each pass a real pulse) · 04 (feed-forward, for the adaptive version) · 07 (phase estimation, the $2^k$ ladder) · 08 (T1/T2, i.e. contrast loss) · 09A (best-qubit selection).
+
 **The radar picture:**
 
 | Phase estimation | Radar |
