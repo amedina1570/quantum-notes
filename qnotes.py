@@ -38,9 +38,26 @@ def job_cost(job):
 
 
 def print_job_cost(job):
+    """Print the job's QPU cost, record cost and run time in hardware_jobs.json, and print a session-log line.
+
+    Called at the end of every hardware cell, so each job that ran is recorded even if nobody edits the
+    notebook's session log by hand. Free to call.
+    """
     cost = job_cost(job)
-    print(f"QPU time charged for this job: {cost} s" if cost is not None
-          else "QPU time for this job is not final yet: re-run later, or compare show_usage before/after.")
+    if cost is None:
+        print("QPU time for this job is not final yet: re-run later, or compare show_usage before/after.")
+        return
+    print(f"QPU time charged for this job: {cost} s")
+    ran = (job.metrics().get("timestamps") or {}).get("running")
+    jobs = _load_jobs()
+    for label, rec in jobs.items():
+        if rec["job_id"] == job.job_id():
+            if rec.get("qpu_seconds") != cost or rec.get("ran_utc") != (ran or "")[:16]:
+                rec.update(qpu_seconds=cost, ran_utc=(ran or "")[:16])
+                JOBS_FILE.write_text(json.dumps(jobs, indent=2))
+            print(f"Session-log line: hardware `{label}` on {rec['backend']} (job `{job.job_id()}`, "
+                  f"ran {rec['ran_utc'].replace('T', ' ')} UTC), cost {cost} s.")
+            break
 
 
 def estimate_cost(n_circuits, shots_per_circuit):

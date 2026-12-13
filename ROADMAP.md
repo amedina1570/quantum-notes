@@ -95,7 +95,10 @@ The goal is a complete record of what was learned, measured and spent.
 
 - **Each notebook ends with `## Session log`**, with one `### YYYY-MM-DD` section per working session. Record:
   - what was done, and the key numbers (simulator, FakeFez and hardware side by side);
-  - for each hardware job: label, job ID, backend, cost (`print_job_cost`), and a new row in the hardware ledger;
+  - for each hardware job: label, job ID, backend, cost and run time, and a new row in the hardware ledger.
+    `print_job_cost(job)` (the last line of every hardware cell) prints a ready-made **session-log line** and saves
+    `qpu_seconds` and `ran_utc` into `hardware_jobs.json`, so every job that ran is recorded there automatically.
+    When a job runs, **replace** the "prepared / not run yet" line rather than adding below it, so the log never contradicts itself;
   - surprises, gotchas, open questions (later notebooks answer them, as 02 did for 00), ideas to try.
 - **Project log (below)**: one line per session for changes to the project itself (new notebooks, helpers,
   roadmap or plan changes, setup problems and fixes).
@@ -111,6 +114,7 @@ The goal is a complete record of what was learned, measured and spent.
 | 2026-12-13 | Wrote notebook 04 (dynamic circuits): active reset, teleportation dynamic vs deferred vs none, superdense coding, measurement timing (1.56 µs vs 84 ns CZ), FakeFez rehearsal. Ran `04-teleport` on ibm_fez (7 s): feed-forward teleportation beat the deferred version for all 3 states (e.g. 0.975 vs 0.941). Superdense 95–98 %. |
 | 2026-12-13 | Wrote notebook 05 (error correction): classical and bit-flip repetition codes, syndrome + `if_test` correction, p_L = 3p² − 2p³, phase-flip code, Shor and surface codes. FakeFez: correction works (0.945 vs 0.475 with an X error on d0), but the code is below break-even (0.967 vs bare 0.997; 20 CZs after routing). Ran `05-repetition` on ibm_marrakesh (7 s): correction undid an injected X (0.814 vs 0.465); syndromes 89–91 % right; encoded qubit 0.83 vs bare 0.99 (below break-even, about 12 points under FakeFez: idle during measurement). |
 | 2026-12-13 | Wrote notebook 06 (oracle algorithms): phase kickback, Deutsch–Jozsa, Bernstein–Vazirani, Grover (overshoot), depth scaling (n = 5 Grover: 517 CZ, est. 0.19). FakeFez: DJ/BV 97–99 %, Grover n = 3 k = 2: 0.83. Hardware job `06-grover` prepared (~6 s), not run yet. |
+| 2026-12-13 | Audited all session logs: fixed a stale "not run yet" in 03, clarified 04/05, corrected 02's "period ended" note. `print_job_cost` now records cost + run time in `hardware_jobs.json` and prints a session-log line (backfilled for all 6 jobs). |
 
 ## How to resume
 
