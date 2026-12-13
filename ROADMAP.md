@@ -17,7 +17,8 @@ result per notebook on real IBM hardware with the free **Open plan** (600 s of Q
 | 07 | `07_qft_phase_estimation.ipynb` | Quantum Fourier transform, phase estimation (Shor's building block) | ✅ done | `07-qpe` ✅ ran (ibm_marrakesh): QPE 82 % (φ=¼), **factored 15** (r = 4 in 47.5 % of shots) | **4 s** (actual) |
 | 08 | `08_noise_mitigation.ipynb` | Readout error, T1/T2, twirling, ZNE, `resilience_level` costs | ✅ done | `08-readout`, `08-res0/1/2` ✅ ran (ibm_fez): TREX free and effective, ZNE 2.2× cost and overshoots | **25 s** (actual) |
 | 09 | `09_variational.ipynb` | VQE (H₂), QAOA (MaxCut): optimize on the simulator, check on hardware | ✅ done | `09-vqe-raw/final`, `09-qaoa` ✅ ran (ibm_fez): VQE +91 → +48 mHa, QAOA p=2 ratio 0.88 | **16 s** (actual) |
-| 10 | `10_capstone.ipynb` | Your choice: a larger-scale experiment (e.g. 20–50-qubit GHZ, Ising dynamics) | ⬜ next | `10-…` | budget left |
+| 09A | `09A_vqe_followup.ipynb` | Diagnose 09's VQE error: error budget, layout calibration, live-noise prediction, term-by-term hardware test at levels 0/1/2 | 🔶 free part done | `09A-level0/1/2` prepared (~30 s) | ~30 s |
+| 10 | `10_capstone.ipynb` | Reproduce a published result (paper of your choice, to be picked) | ⬜ next | `10-…` | budget left |
 
 Update this table when you finish a notebook or run a hardware job.
 
@@ -132,6 +133,7 @@ The goal is a complete record of what was learned, measured and spent.
 | 2026-12-13 | Ran `08-readout` on ibm_fez (4 s): median P(0\|1) = 0.61 % vs P(1\|0) = 0.15 %, 1→0 larger on **10/10** qubits, which confirms the notebook 04 hypothesis. `08-res0/1/2` not submitted yet. Notebook 08 session log to update once the file is closed. |
 | 2026-12-13 | Wrote notebook 09 (variational): VQE for H₂ exact to 0.000 mHa on the simulator; chemical accuracy would need ~137k shots per circuit per step; QAOA MaxCut (5 nodes) p = 1 / p = 2 ratio 0.822 / 0.925; FakeFez VQE +7 mHa, QAOA p = 2 0.890. Hardware: 3 jobs prepared (`09-vqe-raw`, `09-vqe-final`, `09-qaoa`), not run yet. |
 | 2026-12-13 | Ran `08-res0/1/2` (5 / 5 / 11 s): TREX lifts GHZ ⟨X^n⟩ by 0.12–0.21 at no extra cost; ZNE costs 2.2× and overshoots above 1. Ran `09-vqe-raw/final` (+91.5 → +48.5 mHa; far worse than FakeFez) and `09-qaoa` (p = 2 ratio 0.881, P(optimal) 0.614, matching FakeFez). Logs for 08 and 09 written. Total used: 91 s of 600 s. |
+| 2026-12-13 | Wrote notebook 09A (VQE follow-up). Free diagnosis: an error of +91.5 mHa needs ~11 % depolarizing noise or ~5.5 % readout error per qubit. Today's auto layout on ibm_fez is q132–q131, and **q131 has 9.5 % readout error (P(0\|1) 12.4 %)**, 9× the chip median. The live-calibration noise model predicts **+84 mHa** for that layout (75 mHa of it in the ZI term), vs +10.9 mHa for the best-scored pair q143–q144. Hardware test prepared (`09A-level0/1/2`, ~30 s), not run yet. Capstone 10 changed to reproducing a paper result. |
 
 ## How to resume
 
