@@ -36,7 +36,8 @@ These files are generated: edit the notebooks (or `reports/capstone_report.md`),
 .venv\Scripts\python tools\build_docs.py --report   # capstone report: .tex + .pdf
 ```
 
-**Requirements:**
-- TinyTeX, installed in `%APPDATA%\TinyTeX`, with its LaTeX packages added via `tlmgr`.
-- `pypandoc_binary` in the venv, which provides pandoc.
-- The PDFs use lualatex with Cambria and Consolas, plus Segoe UI Symbol for fallback symbols. These are standard Windows fonts.
+**Requirements:** `setup.ps1 -Docs` (Windows) or `./setup.sh --docs` (macOS/Linux). This installs:
+- TinyTeX (user-level) and the LaTeX packages listed in `tools/latex/texlive-packages.txt`;
+- pandoc, via `pypandoc_binary` in `requirements.txt`.
+
+The fonts are Cambria/Consolas on Windows and DejaVu elsewhere. `tools/check_setup.py` reports whether the toolchain is found.
