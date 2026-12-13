@@ -50,7 +50,7 @@ Rebuild them with `python tools/build_docs.py` (see [docs/README.md](docs/README
 
 | File | Purpose |
 |------|---------|
-| `00_…` to `12_…` notebooks (plus `09A_…`) | The lessons, in order |
+| `00_…` to `12_…` notebooks (plus `09A_…`, `10A_…`) | The lessons, in order |
 | `docs/` | Readable versions of every notebook: Markdown for GitHub (`docs/markdown/`) and LaTeX PDFs (`docs/pdf/`). See [docs/README.md](docs/README.md) |
 | `reports/` | [Capstone report](reports/capstone_report.md) (Markdown, LaTeX source, PDF) |
 | `tools/build_docs.py` | Rebuilds `docs/` and the report |

@@ -22,6 +22,7 @@ Each notebook is available as Markdown (renders on GitHub, with figures) and as 
 | 09 · Variational algorithms: VQE and QAOA | [Markdown](markdown/09_variational.md) | [PDF](pdf/09_variational.pdf) | [notebook](../09_variational.ipynb) |
 | 09A · Follow-up: why was the hardware VQE energy so far off? | [Markdown](markdown/09A_vqe_followup.md) | [PDF](pdf/09A_vqe_followup.pdf) | [notebook](../09A_vqe_followup.ipynb) |
 | 10 · Capstone A: Quantum signal processing, filter design on one qubit | [Markdown](markdown/10_quantum_signal_processing.md) | [PDF](pdf/10_quantum_signal_processing.pdf) | [notebook](../10_quantum_signal_processing.ipynb) |
+| 10A · QSP in the real world: where it beats classical DSP, and where it doesn't | [Markdown](markdown/10A_qsp_applications.md) | [PDF](pdf/10A_qsp_applications.pdf) | [notebook](../10A_qsp_applications.ipynb) |
 | 11 · Capstone B: Quantum illumination, a qubit model of "quantum radar" | [Markdown](markdown/11_quantum_illumination.md) | [PDF](pdf/11_quantum_illumination.pdf) | [notebook](../11_quantum_illumination.ipynb) |
 | 12 · Capstone C: Heisenberg-limited phase estimation, Doppler estimation beyond 1/√N | [Markdown](markdown/12_heisenberg_phase_estimation.md) | [PDF](pdf/12_heisenberg_phase_estimation.pdf) | [notebook](../12_heisenberg_phase_estimation.ipynb) |
 
