@@ -37,10 +37,11 @@
 **This cell:**
 - Builds the circuit family `qi_circuit(probe, eta, b, measure)`.
 - Checks the received state $\rho_{IS}$ against the formula $\eta|\Phi^+\rangle\langle\Phi^+| + (1-\eta)\mathbb 1/4$ at $b = 1/2$.
-- Draws the entangled circuit, receiver included.
+- Draws the entangled circuit as a diagram, receiver included.
 
 
 ```python
+from IPython.display import display
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.stats import binom
@@ -76,22 +77,17 @@ PHI = np.zeros(4); PHI[0] = PHI[3] = 1 / np.sqrt(2)
 eta = 0.3
 expected = eta * np.outer(PHI, PHI) + (1 - eta) * np.eye(4) / 4
 print(f"b = 1/2, eta = {eta}: max |received - formula| = {np.max(abs(received('ent', eta, 0.5) - expected)):.1e}")
-print(qi_circuit("ent", 0.2, 0.5, measure=True).draw(fold=-1))
+display(qi_circuit("ent", 0.2, 0.5, measure=True).draw("mpl", fold=30))
 ```
 
     b = 1/2, eta = 0.3: max |received - formula| = 5.7e-17
-                    ┌───┐                                             ┌───┐     ┌─┐   
-    q_0: ───────────┤ X ├─────────────────────────────────────────────┤ X ├─────┤M├───
-            ┌───┐   └─┬─┘┌──────────────┐┌──────────────┐             └─┬─┘┌───┐└╥┘┌─┐
-    q_1: ───┤ H ├─────■──┤0             ├┤0             ├─■─────────────■──┤ H ├─╫─┤M├
-         ┌──┴───┴──┐     │  Rxx(1.1071) ││  Ryy(1.1071) │ │ZZ(1.1071)      └───┘ ║ └╥┘
-    q_2: ┤ Ry(π/2) ├──■──┤1             ├┤1             ├─■──────────────────────╫──╫─
-         └─────────┘┌─┴─┐└──────────────┘└──────────────┘                        ║  ║ 
-    q_3: ───────────┤ X ├────────────────────────────────────────────────────────╫──╫─
-                    └───┘                                                        ║  ║ 
-    c: 2/════════════════════════════════════════════════════════════════════════╩══╩═
-                                                                                 0  1 
     
+
+
+    
+![png](11_quantum_illumination_files/11_quantum_illumination_3_1.png)
+    
+
 
 ## 2. One probe: how distinguishable are 'present' and 'absent'?
 
@@ -385,8 +381,8 @@ summarize(fake_probs, "FakeFez:")
     
 
     FakeFez:
-      ent: Pfa 0.241 (ideal 0.25) | η=0.1: Pd-Pfa +0.084 (ideal 0.075) | η=0.2: Pd-Pfa +0.152 (ideal 0.150) | η=0.4: Pd-Pfa +0.286 (ideal 0.300)
-      cls: Pfa 0.494 (ideal 0.50) | η=0.1: Pd-Pfa +0.044 (ideal 0.050) | η=0.2: Pd-Pfa +0.101 (ideal 0.100) | η=0.4: Pd-Pfa +0.189 (ideal 0.200)
+      ent: Pfa 0.261 (ideal 0.25) | η=0.1: Pd-Pfa +0.053 (ideal 0.075) | η=0.2: Pd-Pfa +0.128 (ideal 0.150) | η=0.4: Pd-Pfa +0.271 (ideal 0.300)
+      cls: Pfa 0.503 (ideal 0.50) | η=0.1: Pd-Pfa +0.049 (ideal 0.050) | η=0.2: Pd-Pfa +0.090 (ideal 0.100) | η=0.4: Pd-Pfa +0.205 (ideal 0.200)
     
 
 **Theory: from measured probabilities to radar numbers.**
@@ -433,19 +429,23 @@ radar_summary(fake_probs, "FakeFez:", fake_res)
     
 
       η = 0.1: probes for Pd 0.9 @ Pfa 1e-3: entangled 687, unentangled 1908 -> ratio 2.78
+    
+
       η = 0.2: probes for Pd 0.9 @ Pfa 1e-3: entangled 183, unentangled 479 -> ratio 2.62
       η = 0.4: probes for Pd 0.9 @ Pfa 1e-3: entangled 52, unentangled 117 -> ratio 2.25
     FakeFez:
     
 
-      η = 0.1: probes for Pd 0.9 @ Pfa 1e-3: entangled 539, unentangled 2452 -> ratio 4.55
-      η = 0.2: probes for Pd 0.9 @ Pfa 1e-3: entangled 175, unentangled 464 -> ratio 2.65
-      η = 0.4: probes for Pd 0.9 @ Pfa 1e-3: entangled 54, unentangled 131 -> ratio 2.43
+      η = 0.1: probes for Pd 0.9 @ Pfa 1e-3: entangled 1382, unentangled 1991 -> ratio 1.44
+    
+
+      η = 0.2: probes for Pd 0.9 @ Pfa 1e-3: entangled 254, unentangled 588 -> ratio 2.31
+      η = 0.4: probes for Pd 0.9 @ Pfa 1e-3: entangled 62, unentangled 110 -> ratio 1.77
     
 
 
     
-![png](11_quantum_illumination_files/11_quantum_illumination_20_3.png)
+![png](11_quantum_illumination_files/11_quantum_illumination_20_5.png)
     
 
 
@@ -468,7 +468,7 @@ estimate_cost(n_circuits=len(CONFIGS), shots_per_circuit=SHOTS);
 ```
 
     ibm_fez: best chain I,S,E,P = [143, 144, 145, 146] (score 0.0142); two-qubit gates per circuit: [6, 6, 6, 6, 4, 4, 4, 4]
-    QPU time used in the last 28 days: 153 s of 600 s (447 s left)
+    QPU time used in the last 28 days: 169 s of 600 s (431 s left)
     Window: 2026-11-15 -> now (rolling; a job's time frees up 28 days after it ran)
     8 circuits x 4000 shots = 32,000 shots -> roughly 12 s of QPU time
     
@@ -490,22 +490,28 @@ if job is not None:
 ```
 
     Reusing saved job '11-qi' (dcfdvkl97ukc738tosp0): no QPU time spent.
+
+    
     
 
     Hardware (ibm_fez):
+
+    
       ent: Pfa 0.254 (ideal 0.25) | η=0.1: Pd-Pfa +0.066 (ideal 0.075) | η=0.2: Pd-Pfa +0.143 (ideal 0.150) | η=0.4: Pd-Pfa +0.287 (ideal 0.300)
       cls: Pfa 0.507 (ideal 0.50) | η=0.1: Pd-Pfa +0.055 (ideal 0.050) | η=0.2: Pd-Pfa +0.099 (ideal 0.100) | η=0.4: Pd-Pfa +0.173 (ideal 0.200)
     Hardware (ibm_fez)
     
 
       η = 0.1: probes for Pd 0.9 @ Pfa 1e-3: entangled 903, unentangled 1564 -> ratio 1.73
+    
+
       η = 0.2: probes for Pd 0.9 @ Pfa 1e-3: entangled 200, unentangled 482 -> ratio 2.41
       η = 0.4: probes for Pd 0.9 @ Pfa 1e-3: entangled 52, unentangled 156 -> ratio 3.00
     
 
 
     
-![png](11_quantum_illumination_files/11_quantum_illumination_25_3.png)
+![png](11_quantum_illumination_files/11_quantum_illumination_25_6.png)
     
 
 
@@ -550,3 +556,4 @@ Probes needed for $P_d = 0.9$ at $P_{fa} = 10^{-3}$, from the measured probabili
 - **Hardware:** `11-qi` on ibm_fez, q143–q146 (job `dcfdvkl97ukc738tosp0`, ran 18:11 UTC), cost 11 s.
   - Entangled vs unentangled $P_d - P_{fa}$: 0.066 / 0.055 at η = 0.1 (inconclusive), 0.143 / 0.099 at 0.2, and 0.287 / 0.173 at 0.4. The advantage is reproduced at η ≥ 0.2.
 - The notebook file was closed without the hardware outputs saved. It was re-executed from the saved job (no QPU time) to restore them.
+- 2026-12-13 (maintenance): circuit drawing in section 1 changed from ASCII text to a Matplotlib diagram. Re-executed; the saved hardware job reloaded at no QPU cost.

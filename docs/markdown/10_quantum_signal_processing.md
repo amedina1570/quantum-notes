@@ -39,6 +39,7 @@
 
 
 ```python
+from IPython.display import display
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import minimize
@@ -77,18 +78,19 @@ phis_rand = rng.uniform(-np.pi, np.pi, 6)                # d = 5
 for th in (0.3, 1.7, -2.4):
     sv = Statevector(qsp_circuit(phis_rand, measure=False).assign_parameters({theta: th}))
     print(f"θ = {th:+.1f}: NumPy |P|² = {abs(qsp_response(phis_rand, th)[0])**2:.6f}   Qiskit P(0) = {sv.probabilities()[0]:.6f}")
-print(qsp_circuit(phis_rand).draw(fold=-1))
+display(qsp_circuit(phis_rand).draw("mpl", fold=20))
 ```
 
     θ = +0.3: NumPy |P|² = 0.836561   Qiskit P(0) = 0.836561
     θ = +1.7: NumPy |P|² = 0.148533   Qiskit P(0) = 0.148533
     θ = -2.4: NumPy |P|² = 0.318930   Qiskit P(0) = 0.318930
-            ┌─────────────┐┌───────┐┌────────────┐┌───────┐┌─────────────┐┌───────┐┌────────────┐┌───────┐┌─────────────┐┌───────┐┌──────────────┐ ░ ┌─┐
-         q: ┤ Rz(0.96351) ├┤ Rx(θ) ├┤ Rz(2.3646) ├┤ Rx(θ) ├┤ Rz(-5.6379) ├┤ Rx(θ) ├┤ Rz(4.4716) ├┤ Rx(θ) ├┤ Rz(-5.6607) ├┤ Rx(θ) ├┤ Rz(-0.14855) ├─░─┤M├
-            └─────────────┘└───────┘└────────────┘└───────┘└─────────────┘└───────┘└────────────┘└───────┘└─────────────┘└───────┘└──────────────┘ ░ └╥┘
-    meas: 1/══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╩═
-                                                                                                                                                      0 
     
+
+
+    
+![png](10_quantum_signal_processing_files/10_quantum_signal_processing_3_1.png)
+    
+
 
 ## 2. The structure theorem, and the FIR picture
 
@@ -376,9 +378,9 @@ report(fake_p0, e0_f, e1_f, f"FakeFez rehearsal (q{q_f}, {SHOTS} shots per point
 
     FakeFez rehearsal (q4, 600 shots per point)
       d | passband mean: ideal / raw / corrected | stopband mean (dB): ideal / raw / corrected
-      5 | 0.872 / 0.875 / 0.875                   |   -9.6 /   -9.4 /   -9.5
-     13 | 0.995 / 0.988 / 0.988                   |  -19.6 /  -17.7 /  -18.4
-     25 | 0.999 / 0.987 / 0.987                   |  -29.9 /  -19.1 /  -20.3
+      5 | 0.872 / 0.875 / 0.874                   |   -9.6 /   -9.4 /   -9.5
+     13 | 0.995 / 0.988 / 0.988                   |  -19.6 /  -17.6 /  -18.3
+     25 | 0.999 / 0.988 / 0.988                   |  -29.9 /  -19.6 /  -21.0
     
 
 
@@ -407,10 +409,8 @@ show_usage(service)
 estimate_cost(n_circuits=len(designs) * len(THETAS), shots_per_circuit=SHOTS);
 ```
 
-    ibm_fez: best qubit q147 (P(1|0) = 0.0015, P(0|1) = 0.0042)
-    
-
-    QPU time used in the last 28 days: 153 s of 600 s (447 s left)
+    ibm_kingston: best qubit q117 (P(1|0) = 0.0002, P(0|1) = 0.0049)
+    QPU time used in the last 28 days: 169 s of 600 s (431 s left)
     Window: 2026-11-15 -> now (rolling; a job's time frees up 28 days after it ran)
     99 circuits x 600 shots = 59,400 shots -> roughly 20 s of QPU time
     
@@ -438,6 +438,9 @@ if job is not None:
     Reusing saved job '10-qsp' (dcfdrdtorb1c738v3jf0): no QPU time spent.
     
 
+    note: job ran on ibm_fez; calibration of q147 today is used for the correction
+    
+
     Hardware: ibm_fez q147, 600 shots per point
       d | passband mean: ideal / raw / corrected | stopband mean (dB): ideal / raw / corrected
       5 | 0.872 / 0.888 / 0.889                   |   -9.6 /   -8.5 /   -8.6
@@ -447,7 +450,7 @@ if job is not None:
 
 
     
-![png](10_quantum_signal_processing_files/10_quantum_signal_processing_25_2.png)
+![png](10_quantum_signal_processing_files/10_quantum_signal_processing_25_3.png)
     
 
 
@@ -484,3 +487,4 @@ if job is not None:
   - Stopband: −8.5 / −15.2 / −14.5 dB raw at d = 5 / 13 / 25, against designs of −9.6 / −19.6 / −29.9 dB.
   - The noise floor is about −15 dB, and d = 25 gives no gain over d = 13.
 - The notebook file was closed without the hardware outputs saved. It was re-executed from the saved job (no QPU time) to restore them.
+- 2026-12-13 (maintenance): circuit drawing in section 1 changed from ASCII text to a Matplotlib diagram. Re-executed; the saved hardware job reloaded at no QPU cost.

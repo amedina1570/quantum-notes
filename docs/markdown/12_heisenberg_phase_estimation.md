@@ -33,6 +33,7 @@ Together, I and Q fix $m\phi$ modulo $2\pi$, exactly like I/Q samples fix a phas
 
 
 ```python
+from IPython.display import display
 import numpy as np
 import matplotlib.pyplot as plt
 from qiskit import QuantumCircuit
@@ -58,19 +59,20 @@ def p0_model(m, quad, ph):
 for m, quad, ph in ((1, "I", 0.7), (4, "Q", 0.7), (8, "I", 2.3), (8, "Q", 2.3)):
     sv = Statevector(pe_circuit(m, quad, measure=False).assign_parameters({phi: ph}))
     print(f"m = {m}, {quad}: Statevector P(0) = {sv.probabilities()[0]:.6f}   formula {p0_model(m, quad, ph):.6f}")
-print(pe_circuit(3, "Q").draw(fold=-1))
+display(pe_circuit(3, "Q").draw("mpl"))
 ```
 
     m = 1, I: Statevector P(0) = 0.882421   formula 0.882421
     m = 4, Q: Statevector P(0) = 0.332506   formula 0.332506
     m = 8, I: Statevector P(0) = 0.950320   formula 0.950320
     m = 8, Q: Statevector P(0) = 0.717283   formula 0.717283
-         ┌───────┐ ░ ┌───────┐ ░ ┌───────┐ ░ ┌─────┐┌───┐┌─┐
-      q: ┤ Rx(φ) ├─░─┤ Rx(φ) ├─░─┤ Rx(φ) ├─░─┤ Sdg ├┤ H ├┤M├
-         └───────┘ ░ └───────┘ ░ └───────┘ ░ └─────┘└───┘└╥┘
-    c: 1/═════════════════════════════════════════════════╩═
-                                                          0 
     
+
+
+    
+![png](12_heisenberg_phase_estimation_files/12_heisenberg_phase_estimation_3_1.png)
+    
+
 
 ## 2. Ambiguity, and how staggered CPIs remove it
 
@@ -338,8 +340,8 @@ print("FakeFez contrast:", {m: round(v, 3) for m, v in contrast(fake_pools).item
     
 
 
-    FakeFez Heisenberg: N=6: NΔφ=3.1  N=22: NΔφ=5.0  N=58: NΔφ=5.9  N=134: NΔφ=6.5  N=290: NΔφ=7.1  N=606: NΔφ=7.5  N=1242: NΔφ=7.9
-    FakeFez contrast: {1: np.float64(1.017), 2: np.float64(1.002), 4: np.float64(0.991), 8: np.float64(0.988), 16: np.float64(0.993), 32: np.float64(0.971), 64: np.float64(0.945)}
+    FakeFez Heisenberg: N=6: NΔφ=3.4  N=22: NΔφ=5.1  N=58: NΔφ=6.6  N=134: NΔφ=6.2  N=290: NΔφ=6.9  N=606: NΔφ=7.3  N=1242: NΔφ=7.7
+    FakeFez contrast: {1: np.float64(0.984), 2: np.float64(0.992), 4: np.float64(1.002), 8: np.float64(0.996), 16: np.float64(0.993), 32: np.float64(0.97), 64: np.float64(0.932)}
     
 
 ## 5. Hardware run (one Sampler job)
@@ -360,7 +362,7 @@ estimate_cost(n_circuits=len(CHANNELS) * len(PHIS), shots_per_circuit=POOL);
 ```
 
     ibm_fez: best qubit q147
-    QPU time used in the last 28 days: 153 s of 600 s (447 s left)
+    QPU time used in the last 28 days: 169 s of 600 s (431 s left)
     Window: 2026-11-15 -> now (rolling; a job's time frees up 28 days after it ran)
     336 circuits x 150 shots = 50,400 shots -> roughly 17 s of QPU time
     
@@ -390,26 +392,25 @@ if job is not None:
     print_job_cost(job)
 ```
 
-    QPU time used in the last 28 days: 153 s of 600 s (447 s left)
-    Window: 2026-11-15 -> now (rolling; a job's time frees up 28 days after it ran)
-    Using ibm_fez
-    Submitted dcfeje0m0k8s738nng00; saved as '12-hl', so re-running will not resubmit.
+    Reusing saved job '12-hl' (dcfeje0m0k8s738nng00): no QPU time spent.
+
+    
     
 
 
     
-![png](12_heisenberg_phase_estimation_files/12_heisenberg_phase_estimation_19_1.png)
+![png](12_heisenberg_phase_estimation_files/12_heisenberg_phase_estimation_19_2.png)
     
 
 
          N | NΔφ ideal / FakeFez / hardware
-         6 |   3.2 /   3.1 /   3.3
-        22 |   5.0 /   5.0 /   5.2
-        58 |   6.1 /   5.9 /   6.3
-       134 |   6.2 /   6.5 /   9.1
-       290 |   6.8 /   7.1 /  12.6
-       606 |   7.8 /   7.5 /   8.6
-      1242 |   6.9 /   7.9 /   9.9
+         6 |   3.2 /   3.4 /   3.3
+        22 |   5.0 /   5.1 /   5.2
+        58 |   6.1 /   6.6 /   6.3
+       134 |   6.2 /   6.2 /   9.1
+       290 |   6.8 /   6.9 /  12.6
+       606 |   7.8 /   7.3 /   8.6
+      1242 |   6.9 /   7.7 /   9.9
     SQL √NΔφ hardware: ['1.38', '1.27', '1.21', '1.15', '1.11']
     contrast hardware: {1: np.float64(0.982), 2: np.float64(0.961), 4: np.float64(0.938), 8: np.float64(0.914), 16: np.float64(0.97), 32: np.float64(0.919), 64: np.float64(0.87)}
     QPU time charged for this job: 16 s
@@ -448,3 +449,4 @@ if job is not None:
   - Log-log slope −0.84 (ideal −0.92, SQL −0.5); Δφ = 0.0080 rad at N = 1242, 3.9× below the SQL.
   - Contrast 0.98 → 0.87 from m = 1 to m = 64, against 0.97 at m = 64 on FakeFez.
   - Gross-error bump at N = 134–290.
+- 2026-12-13 (maintenance): circuit drawing in section 1 changed from ASCII text to a Matplotlib diagram. Re-executed; the saved hardware job reloaded at no QPU cost.
