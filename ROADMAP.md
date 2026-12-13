@@ -14,8 +14,8 @@ result per notebook on real IBM hardware with the free **Open plan** (600 s of Q
 | 04 | `04_dynamic_circuits.ipynb` | Mid-circuit measurement, `if_else`, teleportation, superdense coding | ✅ done | `04-teleport` ✅ ran (ibm_fez): feed-forward beat deferred, 0.96–0.98 vs 0.94–0.96 | **7 s** (actual) |
 | 05 | `05_error_correction.ipynb` | Bit-flip repetition code, syndrome measurement, correction with `if_else`, correction vs. mitigation | ✅ done | `05-repetition` ✅ ran (ibm_marrakesh): correction works (0.81 vs 0.47), below break-even (0.83 vs bare 0.99) | **7 s** (actual) |
 | 06 | `06_oracle_algorithms.ipynb` | Deutsch–Jozsa, Bernstein–Vazirani, Grover search | ✅ done | `06-grover` ✅ ran (ibm_fez): DJ 99 %, BV 90 %, Grover n=3 k=2 77 % (random 12.5 %) | **5 s** (actual) |
-| 07 | `07_qft_phase_estimation.ipynb` | Quantum Fourier transform, phase estimation (Shor's building block) | ⬜ next | `07-qpe` | ~5 s |
-| 08 | `08_noise_mitigation.ipynb` | Readout error, T1/T2, twirling, ZNE, `resilience_level` costs | ⬜ | `08-mitigation` | ~20–60 s ⚠️ |
+| 07 | `07_qft_phase_estimation.ipynb` | Quantum Fourier transform, phase estimation (Shor's building block) | 🟨 written, simulator + FakeFez done | `07-qpe` (not run yet) | ~4 s (est.) |
+| 08 | `08_noise_mitigation.ipynb` | Readout error, T1/T2, twirling, ZNE, `resilience_level` costs | ⬜ next | `08-mitigation` | ~20–60 s ⚠️ |
 | 09 | `09_variational.ipynb` | VQE (H₂), QAOA (MaxCut): optimize on the simulator, check on hardware | ⬜ | `09-vqe-final` | ~10–20 s |
 | 10 | `10_capstone.ipynb` | Your choice: a larger-scale experiment (e.g. 20–50-qubit GHZ, Ising dynamics) | ⬜ | `10-…` | budget left |
 
@@ -117,6 +117,7 @@ The goal is a complete record of what was learned, measured and spent.
 | 2026-12-13 | Wrote notebook 06 (oracle algorithms): phase kickback, Deutsch–Jozsa, Bernstein–Vazirani, Grover (overshoot), depth scaling (n = 5 Grover: 517 CZ, est. 0.19). FakeFez: DJ/BV 97–99 %, Grover n = 3 k = 2: 0.83. Hardware job `06-grover` prepared (~6 s), not run yet. |
 | 2026-12-13 | Audited all session logs: fixed a stale "not run yet" in 03, clarified 04/05, corrected 02's "period ended" note. `print_job_cost` now records cost + run time in `hardware_jobs.json` and prints a session-log line (backfilled for all 6 jobs). |
 | 2026-12-13 | Ran `06-grover` on ibm_fez (5 s; recorded automatically by `print_job_cost`): DJ constant 0.998, balanced 0.994, BV 0.904, Grover n=2 0.960, n=3 k=1 0.722, k=2 0.773. Notebook 06 session log still to update (file was open in VS Code). |
+| 2026-12-13 | Wrote notebook 07 (QFT and QPE): QFT checked against QFTGate and the DFT, period finding, approximate QFT (−32 % CZ at n = 8), QPE precision, **factoring 15** by order finding (a = 7, r = 4). FakeFez: order finding 0.48 vs random 0.25 at 84 CZ. Hardware job `07-qpe` prepared (~4 s), not run yet. |
 
 ## How to resume
 
