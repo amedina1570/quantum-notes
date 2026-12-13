@@ -152,5 +152,12 @@
     "submitted": "2026-12-13T14:30:18",
     "qpu_seconds": 19,
     "ran_utc": "2026-12-13T20:30"
+  },
+  "10A-apps": {
+    "job_id": "dcfgijom0k8s738npjig",
+    "backend": "ibm_kingston",
+    "submitted": "2026-12-13T15:08:31",
+    "qpu_seconds": 12,
+    "ran_utc": "2026-12-13T21:08"
   }
 }

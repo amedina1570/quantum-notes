@@ -218,20 +218,14 @@ plt.legend(); plt.title("Detection on a quantum phase: 1/Δ vs 1/Δ²"); plt.sho
 ```
 
     Δ = 0.50: QSP  15 calls (d = 15, 1 shot(s), single-shot error 0.005) | averaging   21 calls | ratio 1.4x
-    
-
     Δ = 0.35: QSP  25 calls (d = 25, 1 shot(s), single-shot error 0.008) | averaging   43 calls | ratio 1.7x
-    
-
     Δ = 0.25: QSP  31 calls (d = 31, 1 shot(s), single-shot error 0.008) | averaging   87 calls | ratio 2.8x
-    
-
     Δ = 0.18: QSP  49 calls (d = 49, 1 shot(s), single-shot error 0.008) | averaging  167 calls | ratio 3.4x
     
 
 
     
-![png](10A_qsp_applications_files/10A_qsp_applications_8_4.png)
+![png](10A_qsp_applications_files/10A_qsp_applications_8_1.png)
     
 
 
@@ -458,9 +452,9 @@ fake_out = analyse(fake_res, "FakeFez rehearsal")
     
 
 
-    FakeFez rehearsal: mean P(1) for |ε| ≤ 0.2: naive 0.954 (ideal 0.960), BB1 0.997 (ideal 1.000)
-       filtered spectrum: [0.96  0.943 0.786 0.555 0.388 0.232 0.106 0.049]  (designed [1.    0.95  0.812 0.611 0.389 0.188 0.05  0.   ])
-       passband mean 0.896, stopband mean 0.194 -> suppression 6.7 dB (designed 7.7 dB); kept 0.502 of runs
+    FakeFez rehearsal: mean P(1) for |ε| ≤ 0.2: naive 0.956 (ideal 0.960), BB1 0.998 (ideal 1.000)
+       filtered spectrum: [0.993 0.885 0.748 0.57  0.405 0.246 0.086 0.055]  (designed [1.    0.95  0.812 0.611 0.389 0.188 0.05  0.   ])
+       passband mean 0.875, stopband mean 0.198 -> suppression 6.5 dB (designed 7.7 dB); kept 0.498 of runs
     
 
 ## Hardware run (one Sampler job)
@@ -492,7 +486,7 @@ estimate_cost(n_circuits=2 * len(EPS_HW) + REP_C + REP_REF, shots_per_circuit=SH
 
 
 ```python
-RUN_ON_HARDWARE = False   # set True to submit once (the saved label reloads either way)
+RUN_ON_HARDWARE = True   # set True to submit once (the saved label reloads either way)
 
 job, backend_name = run_sampler_cached(service, "10A-apps", make_pubs(isa_hw), run=RUN_ON_HARDWARE,
                                        shots=SHOTS, max_seconds=45, backend=hw, transpile=False)
@@ -501,7 +495,22 @@ if job is not None:
     print_job_cost(job)
 ```
 
-    Hardware run is off and '10A-apps' has no saved job: nothing sent.
+    QPU time used in the last 28 days: 188 s of 600 s (412 s left)
+    Window: 2026-11-15 -> now (rolling; a job's time frees up 28 days after it ran)
+    Using ibm_kingston
+    Submitted dcfgijom0k8s738npjig; saved as '10A-apps', so re-running will not resubmit.
+    
+
+
+    
+![png](10A_qsp_applications_files/10A_qsp_applications_24_1.png)
+    
+
+
+    Hardware: ibm_kingston: mean P(1) for |ε| ≤ 0.2: naive 0.955 (ideal 0.960), BB1 0.992 (ideal 1.000)
+       filtered spectrum: [1.006 0.92  0.764 0.569 0.39  0.246 0.118 0.079]  (designed [1.    0.95  0.812 0.611 0.389 0.188 0.05  0.   ])
+       passband mean 0.897, stopband mean 0.208 -> suppression 6.3 dB (designed 7.7 dB); kept 0.511 of runs
+    QPU time for this job is not final yet: re-run later, or compare show_usage before/after.
     
 
 ## Scorecard: where QSP beats classical DSP, and where it doesn't
@@ -517,8 +526,39 @@ if job is not None:
 
 **Radar outlook.** The realistic near-term contact point isn't running radar DSP on a quantum computer. It's **quantum sensors**, devices whose raw output is already a quantum phase (atomic clocks, magnetometers, Rydberg-atom RF receivers). There, QSP-style sequences are the natural "front-end DSP": they shape the response to the field *before* any measurement, as composite pulses already do in NMR.
 
-## Conclusions
-*To be written once the hardware job has run. See the session log.*
+## Conclusions (hardware: ibm_kingston, 2026-12-13, job `10A-apps`, 12 s)
+**A. Composite pulse, measured P(1) (target 1):**
+
+| injected error ε | −0.30 | −0.20 | −0.10 | 0 | +0.10 | +0.20 | +0.30 |
+|---|---|---|---|---|---|---|---|
+| naive (ideal 0.794 … 1 … 0.794) | 0.788 | 0.902 | 0.968 | 0.998 | 0.962 | 0.893 | 0.789 |
+| BB1 (ideal 0.994 … 1 … 0.994) | **0.984** | 0.991 | 0.994 | 0.996 | 0.995 | 0.992 | **0.989** |
+
+1. **The flat passband reproduces on real qubits.**
+   - The naive pulse follows its ideal $\cos^2(\pi\varepsilon/2)$ curve within about 0.01.
+   - BB1 stays at 0.984–0.996 across the whole ±30 % range, where the naive pulse drops to 0.79. Over $\lvert\varepsilon\rvert \le 0.2$ the mean is 0.992 vs 0.955.
+   - The cost: BB1's floor sits about 0.005 below the naive pulse at ε = 0, because it uses 8 `sx` pulses instead of 2. Robustness is bought with a little extra gate error, the same trade NMR makes.
+   - Reminder: ε was injected in software, so this confirms the sequence on real hardware, not a real amplitude miscalibration.
+
+**C. Spectral filter on 8 eigenvalues (d = 3 calls, 18 CZ, qubits 48–50 + 38), relative weight per bin:**
+
+| bin x | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| designed | 1.000 | 0.950 | 0.812 | 0.611 | 0.389 | 0.188 | 0.050 | 0.000 |
+| FakeFez | 0.960 | 0.943 | 0.786 | 0.555 | 0.388 | 0.232 | 0.106 | 0.049 |
+| hardware | 1.006 | 0.920 | 0.764 | 0.569 | 0.390 | 0.246 | 0.118 | 0.079 |
+
+2. **The filter acts on all 8 eigenvalues in one circuit**, and the measured shape follows the design bin by bin (within 0.06 in bins 0–5).
+   - Passband/stopband suppression: **6.3 dB on hardware**, 6.7 dB on FakeFez, 7.7 dB designed.
+   - The loss is at the stopband edge: bin 7 should be 0 but reads 0.079, a floor of about −11 dB relative to the passband. That's the 18-CZ circuit's noise, the multi-qubit version of notebook 10's floor.
+   - 51 % of runs were kept (ancilla = 0), as designed.
+3. **What this does and doesn't show.**
+   - The *mechanism* of the algorithmic advantage works on hardware: controlled-$U$ calls drive a QSP filter on every eigencomponent at once.
+   - The demo $U$ is diagonal, so it's classically easy, and 3 calls on 8 bins is tiny. The advantage needs a classically hard $U$ and many more qubits and calls, which today's noise floor doesn't allow.
+4. **The honest bottom line** (see the scorecard above):
+   - **Today:** QSP-type sequences are a practical tool for control (composite pulses, demonstrated here).
+   - **In principle:** they beat classical approaches in sensing (B) and spectral algorithms (C), once error rates fall well below today's.
+   - **Never:** they don't replace classical DSP for sampled radar data.
 
 ## Exercises (free)
 1. **Narrowband instead of broadband.** Find phases (with `design`) for a composite pulse that rotates *only* when $\varepsilon \approx 0$ and does nothing for $\lvert\varepsilon\rvert > 0.3$: a narrowband filter, used for selective excitation in NMR.
@@ -533,4 +573,8 @@ if job is not None:
   - **B.** Threshold detection: QSP calls ∝ 1/Δ vs averaging ∝ 1/Δ².
   - **C.** Spectral filtering of 32 eigenvalues with 13 controlled-U calls, checked bin by bin against $\lvert P\rvert^2$; d = 3 frequency-sampling design on 8 bins for hardware.
   - FakeFez rehearsal.
-- Hardware job `10A-apps` prepared (~13 s), not run yet.
+- Hardware job `10A-apps` prepared (~13 s); ran the same day (see below).
+- **Hardware:** `10A-apps` on ibm_kingston (job `dcfgijom0k8s738npjig`, ran 21:08 UTC), cost 12 s.
+  - BB1 P(1) stays 0.984–0.996 over ε ∈ [−0.3, 0.3], vs 0.79–0.998 for the naive pulse.
+  - Spectral filter: 6.3 dB suppression (designed 7.7), with a stopband floor of 0.079 in bin 7.
+  - The cost wasn't final when the cell ran, so it was recorded afterwards with `print_job_cost`.

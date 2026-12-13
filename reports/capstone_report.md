@@ -11,11 +11,12 @@ This report summarizes the four capstone experiments of a self-study project in 
 | # | Experiment | Radar/DSP analogue | Hardware outcome |
 |---|---|---|---|
 | 10 | Quantum signal processing (Low & Chuang 2017; Martyn et al. 2021) | FIR filter design | Designed low-pass responses reproduced; hardware noise floor about −15 dB |
+| 10A | QSP applications: composite pulses, spectral filtering (Wimperis 1994; Low et al. 2016; QSVT) | Robust control; filtering an operator's spectrum | BB1 held P(1) ≥ 0.984 over ±30 % pulse error (plain pulse 0.79); 8-eigenvalue filter at 6.3 dB (designed 7.7 dB) |
 | 11 | Quantum illumination (Lloyd 2008) | Target detection in bright clutter | Entangled-probe advantage 1.48× / 1.44× / 1.66× (ideal 1.5×) at η = 0.1 / 0.2 / 0.4 |
 | 12 | Heisenberg-limited phase estimation (Higgins et al. 2007, 2009) | Doppler estimation with staggered CPIs | Error scaling $N^{-0.84}$ (ideal $N^{-0.91}$, classical averaging $N^{-0.5}$); 3.9× below the averaging limit |
 | 09A | Diagnosis of a failed VQE energy measurement | Receiver fault isolation | Cause found: one qubit with 9.5 % readout error, plus an uncalibrated error on its neighbour |
 
-All four together used **97 s of quantum-processor time**, including a 16,000-shot follow-up to settle the weakest-target case. The common lessons:
+Together they used **109 s of quantum-processor time**, including a 16,000-shot follow-up to settle the weakest-target case. The common lessons:
 
 - Calibration-aware qubit selection matters as much as the algorithm.
 - Calibration-based noise models were optimistic in every case.
@@ -94,6 +95,23 @@ The budget is 600 s of processor time per rolling 28-day window, so every experi
 - The noisy simulator predicted −19 dB.
 
 **Radar takeaway:** as with a receiver noise floor, the best filter order on today's hardware is set by noise, not by ideal theory.
+
+## 3b. Where QSP beats classical DSP, and where it doesn't (notebook 10A)
+
+**The distinction that decides it.** QSP doesn't beat classical DSP on *sampled* data:
+- loading $N$ samples into a quantum state costs at least ~$N$ operations;
+- outputs come back one shot at a time;
+- the measured dynamic range is about 15 dB, against about 96 dB for a 16-bit ADC.
+
+QSP can win only when the signal is **already quantum**: a pulse error, a phase sensed by a quantum probe, or the eigenvalues of an operator.
+
+| Application | Status | Result |
+|---|---|---|
+| **Composite pulses** (BB1; NMR/MRI, qubit control) | In use today | A maximally flat filter in the pulse error: infidelity $\propto \varepsilon^6$ instead of $\varepsilon^2$. **On hardware:** P(1) 0.984–0.996 over ±30 % injected error, against 0.79–0.998 for a plain pulse. |
+| **Threshold detection on a quantum phase** | Sensing; needs lower error | Calls ∝ 1/Δ vs 1/Δ² for averaging (49 vs 167 at Δ = 0.18). This needs about 1 % single-shot error, below the −15 dB floor seen in notebook 10. |
+| **Spectral filtering in superposition** (QSVT) | Algorithmic; needs fault tolerance | One ancilla and d calls filter all 2ⁿ eigenvalues at once. **On hardware:** 8 eigenvalues, 3 calls, 6.3 dB suppression (designed 7.7 dB). An advantage needs a classically hard operator at scale. |
+
+**Radar takeaway:** the realistic contact point is quantum *sensors*, devices whose output is already a quantum phase. There, QSP-type sequences are the "front-end DSP". They are not a replacement for FPGA processing of sampled returns.
 
 ## 4. Quantum illumination: a qubit model of "quantum radar" (notebook 11)
 
@@ -178,12 +196,13 @@ Each pass was forced to be a real pulse pair on the hardware, so the resource co
 |---|---|---|---|
 | `09A-level0/1/2` | ibm_fez q131–132, q143–144 | 3 Estimator jobs, 2 layouts × 5 observables | 7 + 8 + 18 s |
 | `10-qsp` | ibm_fez q147 | 99 circuits × 600 shots | 18 s |
+| `10A-apps` | ibm_kingston q38, q48–50 | 36 PUBs × 1,000 shots (BB1 sweep + spectral filter) | 12 s |
 | `11-qi` | ibm_fez q143–146 | 8 circuits × 4,000 shots | 11 s |
 | `11-qi-eta01` | ibm_fez q143–146 | 4 circuits × 16,000 shots (η = 0.1 follow-up) | 19 s |
 | `12-hl` | ibm_fez q147 | 336 circuits × 150 shots | 16 s |
-| **Total** | | | **97 s** |
+| **Total** | | | **109 s** |
 
-All jobs ran on 2026-12-13. The full project (notebooks 00–12) used 188 s of the 600 s budget.
+All jobs ran on 2026-12-13. The full project (notebooks 00–12) used 200 s of the 600 s budget.
 
 ## Appendix B. Where to find the details
 
@@ -192,7 +211,7 @@ Each experiment is a notebook in the repository. Each notebook gives the theory 
 - Markdown, rendered on GitHub: `docs/markdown/`
 - PDF: `docs/pdf/`
 
-Notebooks: `09A_vqe_followup`, `10_quantum_signal_processing`, `11_quantum_illumination`, `12_heisenberg_phase_estimation`.
+Notebooks: `09A_vqe_followup`, `10_quantum_signal_processing`, `10A_qsp_applications`, `11_quantum_illumination`, `12_heisenberg_phase_estimation`.
 
 ## References
 
@@ -204,3 +223,6 @@ Notebooks: `09A_vqe_followup`, `10_quantum_signal_processing`, `11_quantum_illum
 6. S. Barzanjeh et al., "Microwave quantum illumination using a digital receiver," *Science Advances* **6**, eabb0451 (2020).
 7. B. L. Higgins, D. W. Berry, S. D. Bartlett, H. M. Wiseman and G. J. Pryde, "Entanglement-free Heisenberg-limited phase estimation," *Nature* **450**, 393 (2007).
 8. B. L. Higgins et al., "Demonstrating Heisenberg-limited unambiguous phase estimation without adaptive measurements," *New J. Phys.* **11**, 073023 (2009).
+9. S. Wimperis, "Broadband, narrowband, and passband composite pulses for use in advanced NMR experiments," *J. Magn. Reson. A* **109**, 221 (1994).
+10. G. H. Low, T. J. Yoder and I. L. Chuang, "Methodology of resonant equiangular composite quantum gates," *Phys. Rev. X* **6**, 041067 (2016).
+11. A. Gilyén, Y. Su, G. H. Low and N. Wiebe, "Quantum singular value transformation and beyond," *Proc. STOC* (2019).

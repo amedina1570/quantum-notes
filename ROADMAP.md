@@ -19,7 +19,7 @@ result per notebook on real IBM hardware with the free **Open plan** (600 s of Q
 | 09 | `09_variational.ipynb` | VQE (H₂), QAOA (MaxCut): optimize on the simulator, check on hardware | ✅ done | `09-vqe-raw/final`, `09-qaoa` ✅ ran (ibm_fez): VQE +91 → +48 mHa, QAOA p=2 ratio 0.88 | **16 s** (actual) |
 | 09A | `09A_vqe_followup.ipynb` | Diagnose 09's VQE error: error budget, layout calibration, live-noise prediction, term-by-term hardware test at levels 0/1/2 | ✅ done | `09A-level0/1/2` ✅ ran (ibm_fez): auto layout +92.0 mHa (reproduced), best pair + level 2 **+2.6 mHa** | **33 s** (actual) |
 | 10 | `10_quantum_signal_processing.ipynb` | Capstone A, a paper reproduction: QSP (Low & Chuang 2017; Martyn et al. 2021) as FIR filter design on one qubit; measure low-pass responses at d = 5/13/25 | ✅ done | `10-qsp` ✅ ran (ibm_fez q147): designed shape reproduced; noise floor ≈ −15 dB (d = 25 no better than 13) | **18 s** (actual) |
-| 10A | `10A_qsp_applications.ipynb` | QSP in the real world vs classical DSP: composite pulses (BB1), threshold detection (1/Δ vs 1/Δ²), spectral filtering in superposition (QSVT idea), honest scorecard | 🔶 free part done | `10A-apps` prepared (~13 s) | ~13 s |
+| 10A | `10A_qsp_applications.ipynb` | QSP in the real world vs classical DSP: composite pulses (BB1), threshold detection (1/Δ vs 1/Δ²), spectral filtering in superposition (QSVT idea), honest scorecard | ✅ done | `10A-apps` ✅ ran (ibm_kingston): BB1 P(1) ≥ 0.984 over ±30 % pulse error (naive 0.79); 8-bin spectral filter 6.3 dB (designed 7.7) | **12 s** (actual) |
 | 11 | `11_quantum_illumination.ipynb` | Capstone B, radar: quantum illumination (Lloyd, Science 2008), qubit toy model (partial-SWAP target, thermal bath); entangled vs best unentangled probe, Chernoff gain, ROC | ✅ done | `11-qi` + `11-qi-eta01` ✅ ran (ibm_fez q143–146): entangled advantage 1.48× / 1.44× / 1.66× at η = 0.1 / 0.2 / 0.4 (ideal 1.5×); η = 0.1 at 3.0σ after the follow-up | **30 s** (actual) |
 | 12 | `12_heisenberg_phase_estimation.ipynb` | Capstone C, radar: Heisenberg-limited phase estimation (Higgins et al., Nature 2007) ≈ Doppler estimation; 1/N vs 1/√N, ambiguity resolution like staggered PRFs; non-adaptive protocol (Higgins et al., NJP 2009), m = 1..64 | ✅ done | `12-hl` ✅ ran (ibm_fez q147): slope −0.84 (ideal −0.92, SQL −0.5); Δφ 0.008 rad at N = 1242, 3.9× below SQL | **16 s** (actual) |
 
@@ -108,7 +108,8 @@ exactly 28 days after it ran. There is no single reset date: budget frees up job
 | `11-qi` | 2026-12-13 18:11 | 8 × 4,000 | 11 s | 2027-01-10 18:11 |
 | `12-hl` | 2026-12-13 18:53 | 336 × 150 | 16 s | 2027-01-10 18:53 |
 | `11-qi-eta01` | 2026-12-13 20:30 | 4 × 16,000 | 19 s | 2027-01-10 20:30 |
-| **In use now** | | | **188 s of 600 s** | |
+| `10A-apps` | 2026-12-13 21:08 | 36 × 1,000 | 12 s | 2027-01-10 21:08 |
+| **In use now** | | | **200 s of 600 s** | |
 
 ## Documentation: log everything
 
@@ -155,6 +156,7 @@ The goal is a complete record of what was learned, measured and spent.
 | 2026-12-13 | Notebook 11, section 8: follow-up at η = 0.1 (first run's gap +0.010 ± 0.015, i.e. 0.7σ). Re-measures 4 circuits with 16,000 shots each, pinned to the first run's backend and chain (ibm_fez q143–146) so the runs can be pooled. Expected error on the gap ≈ 0.0075, so the ideal gap would show at 3.3σ. Job `11-qi-eta01` prepared (~21 s), not run yet. |
 | 2026-12-13 | Ran `11-qi-eta01` (19 s). At η = 0.1: entangled 0.068 ± 0.005, unentangled 0.046 ± 0.006, ratio **1.48**, gap +0.022 ± 0.008 (**3.0σ**); pooled 2.9σ. The first run's 0.7σ was a shot-noise fluctuation (its unentangled value was 0.009 high). Probes for Pd 0.9 @ Pfa 1e-3: 2.70× fewer (ideal 2.78). Notebook 11 conclusions, the capstone report and the docs were updated. Used: 188 s of 600 s. |
 | 2026-12-13 | Wrote notebook 10A (QSP applications vs classical DSP). Key distinction: QSP wins only when the signal is already quantum. **A:** BB1 composite pulse as a maximally flat filter in the pulse error (infidelity slope 2 → 6; F at ε = 0.2: 0.905 vs 0.9994). **B:** threshold detection on a quantum phase, QSP 15/25/31/49 calls vs averaging 21/43/87/167 (∝1/Δ vs 1/Δ²). **C:** one ancilla + d controlled-U calls filters all 2ⁿ eigenvalues (checked on 32 bins); frequency-sampling d = 3 design on 8 bins for hardware (FakeFez 6.7 dB vs 7.7 dB designed). Scorecard included. Hardware job `10A-apps` prepared (~13 s), not run yet. |
+| 2026-12-13 | Ran `10A-apps` on ibm_kingston (12 s; cost recorded afterwards because it wasn't final when the cell ran). BB1 composite pulse: P(1) 0.984–0.996 over ε ∈ [−0.3, 0.3] vs naive 0.79–0.998 (flat passband reproduced). Spectral filter on 8 eigenvalues with 3 calls: shape follows the design, 6.3 dB suppression (designed 7.7, FakeFez 6.7), stopband floor 0.079. 10A conclusions written; capstone report gained section 3b. Used: 200 s of 600 s. |
 
 ## How to resume
 
