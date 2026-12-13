@@ -3,11 +3,17 @@
 ((* block packages *))
 ((( super() )))
 % --- quantum-notes additions -------------------------------------------------
-% lualatex: Cambria for text, Consolas for code (has box-drawing for circuit
-% diagrams), Segoe UI Symbol / Cambria Math as fallback for arrows, ⊗, ⟨⟩, ⚠ ...
-\directlua{luaotfload.add_fallback("qfb", {"Segoe UI Symbol:mode=harf;", "Cambria Math:mode=harf;", "Segoe UI:mode=harf;"})}
-\setmainfont{Cambria}[RawFeature={fallback=qfb}]
-\setmonofont{Consolas}[Scale=0.80, RawFeature={fallback=qfb}]
+% Fonts: Windows system fonts when available, otherwise DejaVu (TinyTeX package "dejavu").
+% Code font must have box-drawing characters (circuit diagrams); fallbacks cover arrows, ⊗, ⟨⟩, ⚠ ...
+\IfFontExistsTF{Cambria}{%
+  \directlua{luaotfload.add_fallback("qfb", {"Segoe UI Symbol:mode=harf;", "Cambria Math:mode=harf;", "Segoe UI:mode=harf;"})}%
+  \setmainfont{Cambria}[RawFeature={fallback=qfb}]%
+  \setmonofont{Consolas}[Scale=0.80, RawFeature={fallback=qfb}]%
+}{%
+  \directlua{luaotfload.add_fallback("qfb", {"DejaVu Sans:mode=harf;", "DejaVu Sans Mono:mode=harf;"})}%
+  \setmainfont{DejaVu Serif}[Scale=0.92, RawFeature={fallback=qfb}]%
+  \setmonofont{DejaVu Sans Mono}[Scale=0.80, RawFeature={fallback=qfb}]%
+}
 \usepackage{fvextra}
 \fvset{breaklines=true, breakanywhere=true}
 \setcounter{secnumdepth}{0}   % headings already carry their own numbers

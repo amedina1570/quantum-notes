@@ -9,11 +9,12 @@ Outputs:
     docs/markdown/<notebook>.md (+ <notebook>_files/ with the figures), rendered by GitHub
     docs/pdf/<notebook>.pdf, typeset with lualatex (TinyTeX) through nbconvert's LaTeX exporter
 
-Needs TinyTeX (%APPDATA%/TinyTeX) and pandoc (pip package pypandoc_binary in the venv).
+Needs lualatex (TinyTeX: run setup with -Docs / --docs) and pandoc (pypandoc_binary, in requirements.txt).\nFonts: Cambria/Consolas on Windows, DejaVu (installed with TinyTeX packages) elsewhere.
 Notebooks are read, never modified: a temporary copy gets a proper title for the PDF.
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,9 +27,25 @@ DOCS = ROOT / "docs"
 TEMPLATE = ROOT / "tools" / "latex" / "qnotes.tex.j2"
 
 
+def find_lualatex():
+    """lualatex on PATH, else the default TinyTeX location for this OS. Returns the path or None."""
+    found = shutil.which("lualatex")
+    if found:
+        return found
+    home = Path.home()
+    candidates = [Path(os.environ.get("APPDATA", home)) / "TinyTeX" / "bin" / "windows" / "lualatex.exe",
+                  home / "Library" / "TinyTeX" / "bin" / "universal-darwin" / "lualatex",
+                  home / ".TinyTeX" / "bin" / "x86_64-linux" / "lualatex",
+                  home / ".TinyTeX" / "bin" / "aarch64-linux" / "lualatex"]
+    return next((str(c) for c in candidates if c.exists()), None)
+
+
 def tool_env():
     env = os.environ.copy()
-    extra = [str(Path(os.environ["APPDATA"]) / "TinyTeX" / "bin" / "windows")]
+    extra = []
+    lua = find_lualatex()
+    if lua:
+        extra.append(str(Path(lua).parent))
     try:
         import pypandoc
         extra.append(str(Path(pypandoc.get_pandoc_path()).parent))
@@ -110,6 +127,8 @@ def main():
     pdf = "--md-only" not in sys.argv
     notebooks = sorted(p for p in ROOT.glob("[0-9]*.ipynb") if not args or p.name.startswith(tuple(args)))
     env = tool_env()
+    if pdf and not find_lualatex():
+        sys.exit("lualatex not found: run setup with -Docs (Windows) or --docs (macOS/Linux), or use --md-only.")
     (DOCS / "pdf").mkdir(parents=True, exist_ok=True)
     for nb in notebooks:
         print(f"{nb.name} ...", end=" ", flush=True)

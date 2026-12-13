@@ -1,11 +1,18 @@
-qiskit>=2.0
-qiskit-ibm-runtime
-qiskit-aer
-matplotlib
-pylatexenc
-jupyterlab
-ipykernel
-sympy
+# Exact versions this project was built and tested with (Python 3.12, December 2026).
+# Cross-platform: setup.ps1 / setup.sh install these. requirements-lock.txt is a full Windows snapshot.
+qiskit==2.6.3
+qiskit-ibm-runtime==0.52.1
+qiskit-aer==0.18.4
+numpy==2.5.5
+scipy==1.18.1
+rustworkx==0.18.1
+matplotlib==3.11.2
+pylatexenc==2.11
+sympy==1.14.0
+jupyterlab==4.6.7
+ipykernel==7.4.0
+nbconvert==7.18.0
+nbformat==5.11.1
 
-# docs build only (tools/build_docs.py): pandoc binary for the Markdown -> LaTeX conversion
-pypandoc_binary
+# docs build only (tools/build_docs.py): pandoc binary for Markdown -> LaTeX
+pypandoc_binary==1.17

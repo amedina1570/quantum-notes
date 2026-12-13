@@ -1,0 +1,4 @@
+# LaTeX packages needed on top of TinyTeX to build the PDFs (nbconvert template + pandoc report).
+adjustbox collectbox titling enumitem upquote eurosym fancyvrb fvextra lineno xstring grffile soul
+jknapltx rsfs unicode-math tcolorbox environ pgf ulem parskip caption float booktabs xcolor geometry
+ucs pdfcol tikzfill fontspec lm-math luaotfload trimspaces tools hyperref etoolbox dejavu

@@ -79,8 +79,15 @@ def _reuse_or_prepare(service, label, run, max_seconds, backend, transpile):
     """
     jobs = _load_jobs()
     if label in jobs:
+        try:
+            job = service.job(jobs[label]["job_id"])
+        except Exception as e:  # e.g. another IBM account, or the job expired on IBM's side
+            print(f"Saved job '{label}' ({jobs[label]['job_id']}) can't be loaded with this IBM account "
+                  f"({type(e).__name__}). Its results are recorded in this notebook's session log.\n"
+                  f"To run it yourself, remove '{label}' from hardware_jobs.json and set the run switch to True.")
+            return "off", None, None
         print(f"Reusing saved job '{label}' ({jobs[label]['job_id']}): no QPU time spent.")
-        return "reuse", service.job(jobs[label]["job_id"]), jobs[label]["backend"]
+        return "reuse", job, jobs[label]["backend"]
     if not run:
         print(f"Hardware run is off and '{label}' has no saved job: nothing sent.")
         return "off", None, None
