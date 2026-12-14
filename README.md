@@ -60,3 +60,8 @@ Rebuild them with `python tools/build_docs.py` (see [docs/README.md](docs/README
 | `qnotes.py` | Shared helpers: QPU budget check, cached hardware submissions |
 | `hardware_jobs.json` | Log of hardware job IDs, so re-running a cell reloads results instead of using QPU time |
 | `connect_ibm.py` | One-time IBM Quantum credential setup |
+| `LICENSE` | MIT license |
+
+## License
+
+MIT; see [LICENSE](LICENSE). The hardware job IDs in `hardware_jobs.json` only load with the IBM account that ran them; to reproduce a hardware result with your own account, follow the note printed by the hardware cell.
