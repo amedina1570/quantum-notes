@@ -291,9 +291,9 @@ for level, res in hw_results.items():
     Reusing saved job '09A-level2' (dcfdpudorb1c738v3i00): no QPU time spent.
     
 
-    C:\Users\arnal\source\repos\quantum-notes\.venv\Lib\site-packages\qiskit_mitigation\zne\extrapolation.py:215: UserWarning: No positive, finite standard errors were found; falling back to an unweighted fit for extrapolation.
+    .venv\Lib\site-packages\qiskit_mitigation\zne\extrapolation.py:215: UserWarning: No positive, finite standard errors were found; falling back to an unweighted fit for extrapolation.
       fit_stds = _clamp_degenerate_stds(y_std)
-    C:\Users\arnal\source\repos\quantum-notes\.venv\Lib\site-packages\qiskit_mitigation\zne\extrapolation.py:215: UserWarning: No positive, finite standard errors were found; falling back to an unweighted fit for extrapolation.
+    .venv\Lib\site-packages\qiskit_mitigation\zne\extrapolation.py:215: UserWarning: No positive, finite standard errors were found; falling back to an unweighted fit for extrapolation.
       fit_stds = _clamp_degenerate_stds(y_std)
     
 
