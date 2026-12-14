@@ -25,6 +25,7 @@ Each notebook is available as Markdown (renders on GitHub, with figures) and as 
 | 10A · QSP in the real world: where it beats classical DSP, and where it doesn't | [Markdown](markdown/10A_qsp_applications.md) | [PDF](pdf/10A_qsp_applications.pdf) | [notebook](../10A_qsp_applications.ipynb) |
 | 11 · Capstone B: Quantum illumination, a qubit model of "quantum radar" | [Markdown](markdown/11_quantum_illumination.md) | [PDF](pdf/11_quantum_illumination.pdf) | [notebook](../11_quantum_illumination.ipynb) |
 | 12 · Capstone C: Heisenberg-limited phase estimation, Doppler estimation beyond 1/√N | [Markdown](markdown/12_heisenberg_phase_estimation.md) | [PDF](pdf/12_heisenberg_phase_estimation.pdf) | [notebook](../12_heisenberg_phase_estimation.ipynb) |
+| 13 · Buying back dynamic range: error mitigation on the QSP filters | [Markdown](markdown/13_error_mitigation_dynamic_range.md) | [PDF](pdf/13_error_mitigation_dynamic_range.pdf) | [notebook](../13_error_mitigation_dynamic_range.ipynb) |
 
 ## Rebuilding
 

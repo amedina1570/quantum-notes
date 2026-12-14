@@ -109,7 +109,7 @@ def _save_job(label, job, backend):
 
 
 def run_sampler_cached(service, label, pubs, *, run=False, shots=1024, max_seconds=30, backend=None,
-                       transpile=True):
+                       transpile=True, options=None):
     """Return (job, backend_name) for `label`, or (None, None) if nothing was sent.
 
     - label already saved  -> reload that job (no QPU time).
@@ -119,6 +119,7 @@ def run_sampler_cached(service, label, pubs, *, run=False, shots=1024, max_secon
     pubs: list of circuits, or (circuit, parameter_values) tuples, as for SamplerV2.run.
     Use labels that are unique across notebooks, e.g. "01-ry-sweep".
     transpile=False sends the circuits as given: they must already be ISA circuits for `backend`.
+    options: extra SamplerV2 options, e.g. {"dynamical_decoupling": {"enable": False}} (notebook 13).
     """
     state, job, backend = _reuse_or_prepare(service, label, run, max_seconds, backend, transpile)
     if state != "submit":
@@ -132,6 +133,8 @@ def run_sampler_cached(service, label, pubs, *, run=False, shots=1024, max_secon
 
     sampler = Sampler(mode=backend)
     sampler.options.max_execution_time = max_seconds
+    if options:
+        sampler.options.update(**options)
     job = sampler.run(isa_pubs, shots=shots)
     _save_job(label, job, backend)
     return job, backend.name
