@@ -159,5 +159,12 @@
     "submitted": "2026-12-13T15:08:31",
     "qpu_seconds": 12,
     "ran_utc": "2026-12-13T21:08"
+  },
+  "13-mitigation": {
+    "job_id": "dcfk6otorb1c738vb37g",
+    "backend": "ibm_marrakesh",
+    "submitted": "2026-12-13T19:16:19",
+    "qpu_seconds": 28,
+    "ran_utc": "2026-12-14T01:16"
   }
 }

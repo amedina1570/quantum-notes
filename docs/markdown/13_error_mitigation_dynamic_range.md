@@ -215,17 +215,13 @@ plt.tight_layout(); plt.show()
 ```
 
     noise                              | free (no DD) |   echo (1 X) |       CPMG-4
-    
-
     slow (τc = 10 T, 'drift')          |        0.010 |        0.928 |        0.995
-    
-
     fast (τc = T/200, ~white)          |        0.334 |        0.314 |        0.335
     
 
 
     
-![png](13_error_mitigation_dynamic_range_files/13_error_mitigation_dynamic_range_5_3.png)
+![png](13_error_mitigation_dynamic_range_files/13_error_mitigation_dynamic_range_5_1.png)
     
 
 
@@ -660,35 +656,33 @@ fake_out = ladder(fake_res, idx_fake, "FakeFez rehearsal")
       B plain: {'sx': 35, 'x': 5, 'cz': 18, 'delay': 0} | B + DD: {'sx': 35, 'x': 21, 'cz': 18, 'delay': 187}
       B + DD + twirl at λ = 5: {'sx': 175, 'x': 285, 'cz': 90, 'delay': 199}
       46 PUBs, 94 circuit executions × 1000 shots = 94,000 shots
-    
-
     FakeFez rehearsal
-    readout calibration, P(1|0) / P(0|1) per qubit (A, then B's system qubits and ancilla): 0.002/0.001, 0.009/0.009, 0.006/0.006, 0.003/0.004, 0.010/0.013
+    readout calibration, P(1|0) / P(0|1) per qubit (A, then B's system qubits and ancilla): 0.000/0.001, 0.011/0.009, 0.003/0.006, 0.005/0.003, 0.009/0.011
     
     FILTER A (1 qubit): stopband mean, with standard error
     step                       |              d = 13              |              d = 25              | shots per angle
-    raw                        |   0.0256 ± 0.0022 ( -15.9 dB)    |   0.0140 ± 0.0017 ( -18.5 dB)    | 1,000
-    + readout                  |   0.0247 ± 0.0022 ( -16.1 dB)    |   0.0130 ± 0.0017 ( -18.8 dB)    | 1,000 + cal
-    + ZNE (linear)             |   0.0179 ± 0.0029 ( -17.5 dB)    |   0.0023 ± 0.0024 ( -26.4 dB)    | 3,000 + cal
-      (Richardson instead)     |   0.0182 ± 0.0055 ( -17.4 dB)    |   0.0069 ± 0.0045 ( -21.6 dB)    | 3,000 + cal
+    raw                        |   0.0258 ± 0.0022 ( -15.9 dB)    |   0.0138 ± 0.0016 ( -18.6 dB)    | 1,000
+    + readout                  |   0.0246 ± 0.0022 ( -16.1 dB)    |   0.0126 ± 0.0017 ( -19.0 dB)    | 1,000 + cal
+    + ZNE (linear)             |   0.0212 ± 0.0028 ( -16.7 dB)    |   0.0034 ± 0.0024 ( -24.7 dB)    | 3,000 + cal
+      (Richardson instead)     |   0.0177 ± 0.0054 ( -17.5 dB)    |   0.0022 ± 0.0046 ( -26.7 dB)    | 3,000 + cal
     design                     |   0.0194 ± 0.0000 ( -17.1 dB)    |   0.0016 ± 0.0000 ( -27.9 dB)   
-      d = 13: readout-corrected stopband at λ = 1/3/5: 0.0247 / 0.0379 / 0.0516 -> slope +0.0067 per unit λ; passband mean raw 0.991, after ZNE 0.998 (design 0.997)
-      d = 25: readout-corrected stopband at λ = 1/3/5: 0.0130 / 0.0297 / 0.0522 -> slope +0.0098 per unit λ; passband mean raw 0.987, after ZNE 0.996 (design 1.000)
+      d = 13: readout-corrected stopband at λ = 1/3/5: 0.0246 / 0.0350 / 0.0410 -> slope +0.0041 per unit λ; passband mean raw 0.990, after ZNE 0.993 (design 0.997)
+      d = 25: readout-corrected stopband at λ = 1/3/5: 0.0126 / 0.0322 / 0.0502 -> slope +0.0094 per unit λ; passband mean raw 0.989, after ZNE 0.996 (design 1.000)
     
     FILTER B (4 qubits, 8 bins): designed suppression 7.7 dB, bin-7 floor 0
     step                     |     suppression |      bin-7 floor | RMS error | shots
-    raw                      |    6.5 ±  0.2 dB | +0.046 ± 0.010 |     0.054 | 4,000
-    + readout                |    6.7 ±  0.2 dB | +0.030 ± 0.010 |     0.047 | 4,000 + cal
-    + DD                     |    6.9 ±  0.2 dB | +0.062 ± 0.013 |     0.044 | 4,000 + cal
-    + twirling               |    6.7 ±  0.2 dB | +0.035 ± 0.007 |     0.045 | 8,000 + cal
-    + ZNE (linear)           |    7.6 ±  0.3 dB | -0.003 ± 0.011 |     0.031 | 24,000 + cal
-      (Richardson instead)   |    7.7 ±  0.5 dB | -0.027 ± 0.022 |     0.075 | 24,000 + cal
+    raw                      |    6.6 ±  0.2 dB | +0.058 ± 0.011 |     0.043 | 4,000
+    + readout                |    6.9 ±  0.2 dB | +0.044 ± 0.011 |     0.033 | 4,000 + cal
+    + DD                     |    6.9 ±  0.3 dB | +0.048 ± 0.011 |     0.051 | 4,000 + cal
+    + twirling               |    6.4 ±  0.2 dB | +0.061 ± 0.009 |     0.044 | 8,000 + cal
+    + ZNE (linear)           |    7.2 ±  0.2 dB | +0.024 ± 0.012 |     0.024 | 24,000 + cal
+      (Richardson instead)   |    7.3 ±  0.5 dB | +0.026 ± 0.023 |     0.029 | 24,000 + cal
     design                   |    7.7         dB | +0.000          |     0.000 |
     
 
 
     
-![png](13_error_mitigation_dynamic_range_files/13_error_mitigation_dynamic_range_24_2.png)
+![png](13_error_mitigation_dynamic_range_files/13_error_mitigation_dynamic_range_24_1.png)
     
 
 
@@ -714,10 +708,10 @@ show_usage(service)
 estimate_cost(n_circuits=sum(len(THETAS) if len(p) > 1 else 1 for p in pubs_hw), shots_per_circuit=SHOTS);
 ```
 
-    ibm_fez: filter A on q147, filter B on qubits [22, 16, 24, 23] (ancilla last)
+    ibm_marrakesh: filter A on q5, filter B on qubits [6, 17, 8, 7] (ancilla last)
       A d=13: {'sx': 26, 'x': 0, 'cz': 0, 'delay': 0} | A d=25: {'sx': 50, 'x': 0, 'cz': 0, 'delay': 0}
-      B plain: {'sx': 35, 'x': 5, 'cz': 18, 'delay': 0} | B + DD: {'sx': 35, 'x': 21, 'cz': 18, 'delay': 187}
-      B + DD + twirl at λ = 5: {'sx': 175, 'x': 285, 'cz': 90, 'delay': 199}
+      B plain: {'sx': 37, 'x': 3, 'cz': 18, 'delay': 0} | B + DD: {'sx': 37, 'x': 19, 'cz': 18, 'delay': 188}
+      B + DD + twirl at λ = 5: {'sx': 185, 'x': 275, 'cz': 90, 'delay': 200}
       46 PUBs, 94 circuit executions × 1000 shots = 94,000 shots
     QPU time used in the last 28 days: 200 s of 600 s (400 s left)
     Window: 2026-11-16 -> now (rolling; a job's time frees up 28 days after it ran)
@@ -728,7 +722,7 @@ estimate_cost(n_circuits=sum(len(THETAS) if len(p) > 1 else 1 for p in pubs_hw),
 
 
 ```python
-RUN_ON_HARDWARE = False   # set True to submit once (the saved label reloads either way)
+RUN_ON_HARDWARE = True   # set True to submit once (the saved label reloads either way)
 
 OFF = {"dynamical_decoupling": {"enable": False}, "twirling": {"enable_gates": False, "enable_measure": False}}
 job, backend_name = run_sampler_cached(service, LABEL, pubs_hw, run=RUN_ON_HARDWARE, shots=SHOTS,
@@ -738,11 +732,90 @@ if job is not None:
     print_job_cost(job)
 ```
 
-    Hardware run is off and '13-mitigation' has no saved job: nothing sent.
+    QPU time used in the last 28 days: 200 s of 600 s (400 s left)
+    Window: 2026-11-16 -> now (rolling; a job's time frees up 28 days after it ran)
+    Using ibm_marrakesh
+    Submitted dcfk6otorb1c738vb37g; saved as '13-mitigation', so re-running will not resubmit.
+    Hardware: ibm_marrakesh
+    readout calibration, P(1|0) / P(0|1) per qubit (A, then B's system qubits and ancilla): 0.004/0.005, 0.001/0.006, 0.008/0.011, 0.002/0.022, 0.024/0.035
+    
+    FILTER A (1 qubit): stopband mean, with standard error
+    step                       |              d = 13              |              d = 25              | shots per angle
+    raw                        |   0.0438 ± 0.0029 ( -13.6 dB)    |   0.0494 ± 0.0031 ( -13.1 dB)    | 1,000
+    + readout                  |   0.0386 ± 0.0029 ( -14.1 dB)    |   0.0443 ± 0.0031 ( -13.5 dB)    | 1,000 + cal
+    + ZNE (linear)             |   0.0317 ± 0.0036 ( -15.0 dB)    |   0.0319 ± 0.0038 ( -15.0 dB)    | 3,000 + cal
+      (Richardson instead)     |   0.0407 ± 0.0068 ( -13.9 dB)    |   0.0591 ± 0.0070 ( -12.3 dB)    | 3,000 + cal
+    design                     |   0.0194 ± 0.0000 ( -17.1 dB)    |   0.0016 ± 0.0000 ( -27.9 dB)   
+      d = 13: readout-corrected stopband at λ = 1/3/5: 0.0386 / 0.0431 / 0.0588 -> slope +0.0050 per unit λ; passband mean raw 0.984, after ZNE 0.992 (design 0.997)
+      d = 25: readout-corrected stopband at λ = 1/3/5: 0.0443 / 0.0405 / 0.0709 -> slope +0.0067 per unit λ; passband mean raw 0.976, after ZNE 0.989 (design 1.000)
+    
+    FILTER B (4 qubits, 8 bins): designed suppression 7.7 dB, bin-7 floor 0
+    step                     |     suppression |      bin-7 floor | RMS error | shots
+    raw                      |    5.7 ±  0.2 dB | +0.082 ± 0.013 |     0.079 | 4,000
+    + readout                |    6.1 ±  0.2 dB | +0.046 ± 0.014 |     0.068 | 4,000 + cal
+    + DD                     |    7.9 ±  0.3 dB | +0.013 ± 0.010 |     0.085 | 4,000 + cal
+    + twirling               |    7.5 ±  0.2 dB | +0.038 ± 0.009 |     0.048 | 8,000 + cal
+    + ZNE (linear)           |    8.6 ±  0.3 dB | +0.005 ± 0.012 |     0.052 | 24,000 + cal
+      (Richardson instead)   |    7.3 ±  0.5 dB | +0.027 ± 0.023 |     0.079 | 24,000 + cal
+    design                   |    7.7         dB | +0.000          |     0.000 |
     
 
-## Conclusions
-*To be written once the hardware job has run. See the session log.*
+
+    
+![png](13_error_mitigation_dynamic_range_files/13_error_mitigation_dynamic_range_29_1.png)
+    
+
+
+    QPU time charged for this job: 28 s
+    Session-log line: hardware `13-mitigation` on ibm_marrakesh (job `dcfk6otorb1c738vb37g`, ran 2026-12-14 01:16 UTC), cost 28 s.
+    
+
+## Conclusions (hardware: ibm_marrakesh, 2026-12-14 01:16 UTC, job `13-mitigation`, 28 s)
+**Filter A (one qubit, q5): stopband mean**
+
+| step | d = 13 | d = 25 |
+|---|---|---|
+| raw | 0.044 (−13.6 dB) | 0.049 (−13.1 dB) |
+| + readout | 0.039 (−14.1 dB) | 0.044 (−13.5 dB) |
+| + ZNE (linear) | 0.032 ± 0.004 (−15.0 dB) | 0.032 ± 0.004 (−15.0 dB) |
+| design | 0.019 (−17.1 dB) | 0.002 (−27.9 dB) |
+
+1. **Mitigation buys about 1.5 dB on filter A, and d = 25 still isn't better than d = 13.**
+   - The floor *does* rise with the noise multiplier λ: +0.005 and +0.007 per unit λ for d = 13 and 25. So part of it is incoherent, and ZNE removes that part.
+   - But that's only about a third of the excess over the design (0.007 of 0.019 for d = 13; 0.012 of 0.043 for d = 25).
+   - The remaining floor of about 0.03 doesn't scale with folding. Section 4 showed that this is the signature of a **coherent (calibration) error**, which `sx` folding cancels and can't amplify.
+   - Notebook 10's design rule stands: use the lowest d that meets the spec. To go lower, the next step is fixing the coherent part: single-qubit twirling plus ZNE (exercise 3), or BB1-style composite pulses (notebook 10A), which cancel exactly this kind of error.
+   - Readout correction gave 0.4–0.5 dB, as in notebook 10.
+   - This chip and qubit started 1.6 dB worse than notebook 10's ibm_fez q147 (−13.6 vs −15.2 dB raw at d = 13). Floors are qubit-specific.
+
+**Filter B (4 qubits, 6/17/8/7; 18 CZ): 8-bin spectral filter**
+
+| step | gains, bins 0–7 | suppression | bin-7 floor | RMS error |
+|---|---|---|---|---|
+| raw | 0.86 0.94 0.72 0.64 0.43 0.26 0.14 0.08 | 5.7 ± 0.2 dB | 0.082 ± 0.013 | 0.079 |
+| + readout | 0.87 0.96 0.73 0.65 0.43 0.24 0.11 0.05 | 6.1 ± 0.2 dB | 0.046 ± 0.014 | 0.068 |
+| + DD | 1.05 1.14 0.69 0.68 0.35 0.20 0.06 0.01 | 7.9 ± 0.3 dB | 0.013 ± 0.010 | 0.085 |
+| + twirling | 0.97 1.01 0.71 0.60 0.34 0.21 0.06 0.04 | 7.5 ± 0.2 dB | 0.038 ± 0.009 | 0.048 |
+| + ZNE (linear) | 1.02 1.00 0.72 0.58 0.30 0.16 0.04 0.01 | 8.6 ± 0.3 dB | 0.005 ± 0.012 | 0.052 |
+| design | 1.00 0.95 0.81 0.61 0.39 0.19 0.05 0.00 | 7.7 dB | 0 | 0 |
+
+2. **On filter B, the full ladder removes the noise floor.**
+   - The bin-7 floor fell from 0.082 to 0.005 ± 0.012, consistent with the design's 0. That's at least 4.5 dB lower at 2σ.
+   - The raw-to-ZNE RMS error fell from 0.079 to 0.052.
+   - Suppression went from 5.7 dB to 8.6 dB, which **overshoots** the design (7.7 dB) by 0.9 ± 0.3 dB. The extrapolation pushed the stopband bins 4–5 slightly below their designed values. Linear ZNE is biased when the noise isn't exactly linear in λ.
+   - Richardson extrapolation was worse here: 2× the error bars, and a larger RMS error of 0.079.
+3. **DD helped on hardware, where FakeFez said it couldn't.** It gave the largest single gain, +1.8 dB of suppression, and took the floor from 0.046 to 0.013.
+   - That's direct evidence of **slow noise on idle qubits**, most likely ZZ crosstalk from neighbours, which the simulator doesn't model (section 2).
+   - It wasn't a clean improvement, though. The passband bins 0–1 overshot to 1.05 and 1.14, about 4σ above design, and the RMS error got *worse*. DD changed the error rather than only removing it.
+4. **Twirling traded suppression for accuracy.** Suppression dipped from 7.9 to 7.5 dB, but the RMS error dropped from 0.085 to 0.048, the best shape of any step. Dithering turned the structured error into a smaller, unstructured one, and it's the step that makes the following ZNE trustworthy.
+5. **The price:**
+   - Filter B's full ladder used 24,000 shots (6× the raw 4,000) plus a shared readout calibration.
+   - ZNE also roughly doubles the deepest circuit's error budget, and its error bars are about 1.2× (linear) or 2.3× (Richardson) the raw ones.
+   - The whole job cost 28 s for 94,000 shots.
+   - In radar terms, mitigation is processing gain paid for with integration time, and the gain is largest where the errors are incoherent and multi-qubit.
+6. **The general lesson for the capstones:**
+   - Multi-qubit circuits (filter B, and by extension notebooks 09A, 10A, 11) were limited mostly by incoherent CZ error and idle-qubit crosstalk. Those respond well to DD + twirling + ZNE.
+   - Long single-qubit pulse trains (filter A, notebook 10, the phase estimation of notebook 12) were limited mostly by coherent pulse error, which needs different tools: composite pulses or single-qubit twirling.
 
 ## Exercises (free)
 1. **Exponential extrapolation.** Noise pulls every probability toward its fully mixed value, so $p(\lambda) = p_\infty + (p_0 - p_\infty)e^{-c\lambda}$ may fit better than a line. Fit it to the λ = 1, 3, 5 data of filter A. Does it change the answer, and by how much does its uncertainty grow?
@@ -760,4 +833,8 @@ if job is not None:
   - hand-built fold / twirl / DD transforms, checked with `Operator.equiv`;
   - the full ladder rehearsed on FakeFez.
 - `qnotes.run_sampler_cached` gained an `options` argument (used to switch off the runtime's own DD and twirling).
-- Hardware job `13-mitigation` prepared (~31 s), not run yet.
+- Hardware job `13-mitigation` prepared (~31 s); ran later (see below).
+- **Hardware:** `13-mitigation` on ibm_marrakesh (job `dcfk6otorb1c738vb37g`, ran 2026-12-14 01:16 UTC), cost 28 s.
+  - A (q5): stopband −13.6 → −15.0 dB for both d = 13 and d = 25 (designs −17.1 / −27.9). The floor slope with λ shows about a third is incoherent; the rest is coherent.
+  - B (qubits 6/17/8/7): suppression 5.7 → 6.1 (readout) → 7.9 (DD) → 7.5 (twirl) → 8.6 dB (ZNE), designed 7.7. Bin-7 floor 0.082 → 0.005 ± 0.012; RMS error 0.079 → 0.052.
+  - DD gave the biggest single gain, but distorted the passband.

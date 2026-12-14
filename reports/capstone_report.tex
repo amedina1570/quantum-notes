@@ -111,11 +111,11 @@ reproductions and one hardware diagnosis on IBM quantum processors}
 
 \subsection{Summary}\label{summary}
 
-This report summarizes the four capstone experiments of a self-study
-project in quantum computing. Each one ran on a real IBM quantum
-processor (ibm\_fez, a 156-qubit superconducting device) through the
-free IBM Open plan. Three of them reproduce published results chosen
-because they map onto radar signal processing:
+This report summarizes the capstone experiments of a self-study project
+in quantum computing. Each one ran on a real IBM quantum processor
+(156-qubit superconducting devices: ibm\_fez, ibm\_kingston,
+ibm\_marrakesh) through the free IBM Open plan. Three of them reproduce
+published results chosen because they map onto radar signal processing:
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -151,13 +151,17 @@ at η = 0.1 / 0.2 / 0.4 \\
 Doppler estimation with staggered CPIs & Error scaling \(N^{-0.84}\)
 (ideal \(N^{-0.91}\), classical averaging \(N^{-0.5}\)); 3.9× below the
 averaging limit \\
+13 & Error mitigation on the QSP filters (DD, twirling, ZNE) &
+Recovering receiver dynamic range & 4-qubit filter: noise floor 0.082 →
+0.005 (design 0); 1-qubit filter: only +1.4 dB, limited by coherent
+pulse error \\
 09A & Diagnosis of a failed VQE energy measurement & Receiver fault
 isolation & Cause found: one qubit with 9.5 \% readout error, plus an
 uncalibrated error on its neighbour \\
 \end{longtable}
 }
 
-Together they used \textbf{109 s of quantum-processor time}, including a
+Together they used \textbf{137 s of quantum-processor time}, including a
 16,000-shot follow-up to settle the weakest-target case. The common
 lessons:
 
@@ -169,7 +173,8 @@ lessons:
   Calibration-based noise models were optimistic in every case.
 \item
   A pulse-count ``noise floor'' limits how much processing gain a
-  circuit can deliver.
+  circuit can deliver. Error mitigation removes it for multi-qubit
+  circuits, but not for coherent single-qubit pulse error.
 \end{itemize}
 
 \subsection{1. Method}\label{method}
@@ -637,6 +642,79 @@ measured contrast versus CPI length m (right).}
   levels where contrast dipped.
 \end{itemize}
 
+\subsection{5b. Buying back dynamic range with error mitigation
+(notebook
+13)}\label{b.-buying-back-dynamic-range-with-error-mitigation-notebook-13}
+
+\textbf{Question.} How much of the noise floor in notebooks 10 and 10A
+can error mitigation remove, and which technique removes which part?
+
+\textbf{Method.} Four techniques were built by hand into the circuits,
+so all variants ran in one job (ibm\_marrakesh, 28 s), on the same chip
+at the same time:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Readout correction} ≈ ADC calibration.
+\item
+  \textbf{Dynamical decoupling (DD):} X pulses on idle qubits. Its
+  filter function is a band-pass that rejects slow noise, like a
+  chopper-stabilized amplifier.
+\item
+  \textbf{Pauli twirling} ≈ dithering: a coherent error that grows with
+  N² becomes noise that grows with N.
+\item
+  \textbf{Zero-noise extrapolation (ZNE)} by gate folding, at 1×, 3× and
+  5× the noise ≈ a Y-factor extrapolation to zero noise.
+\end{itemize}
+
+Each was applied cumulatively to two filters.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Step
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+1-qubit low-pass, d = 13 (stopband)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+4-qubit 8-bin filter (suppression / floor)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+raw & −13.6 dB & 5.7 dB / 0.082 \\
++ readout & −14.1 dB & 6.1 dB / 0.046 \\
++ DD & n/a & 7.9 dB / 0.013 \\
++ twirling & n/a & 7.5 dB / 0.038 \\
++ ZNE & −15.0 dB & 8.6 dB / 0.005 ± 0.012 \\
+design & −17.1 dB & 7.7 dB / 0 \\
+\end{longtable}
+}
+
+\textbf{Findings:}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Multi-qubit circuit:} the stack removed the floor. DD gave the
+  largest single gain, which shows slow idle-qubit noise (crosstalk)
+  that the simulator doesn't model; it also distorted the passband.
+  Twirling restored the shape, and ZNE slightly overshot the design.
+\item
+  \textbf{Single-qubit pulse train:} only about a third of the floor
+  scaled with folding, so it was incoherent. The rest is coherent pulse
+  error, which folding cancels by construction. d = 25 remained no
+  better than d = 13 (both −15.0 dB after ZNE).
+\item
+  \textbf{Cost:} 6× the shots for the full stack on the 4-qubit filter.
+\end{itemize}
+
 \subsection{6. Cross-cutting lessons}\label{cross-cutting-lessons}
 
 \begin{enumerate}
@@ -679,6 +757,12 @@ measured contrast versus CPI length m (right).}
   \end{itemize}
 
   Both survived real hardware noise at least in part.
+\item
+  \textbf{Match the mitigation to the error type.} DD + twirling + ZNE
+  recovered the 4-qubit filter's floor (multi-qubit, incoherent,
+  crosstalk). It gained only 1.4 dB on a 1-qubit pulse train whose floor
+  is mostly coherent. That needs composite pulses or calibration instead
+  (notebook 13).
 \end{enumerate}
 
 \subsection{Appendix A. Hardware job ledger
@@ -713,12 +797,15 @@ jobs, 2 layouts × 5 observables & 7 + 8 + 18 s \\
 \texttt{11-qi-eta01} & ibm\_fez q143--146 & 4 circuits × 16,000 shots (η
 = 0.1 follow-up) & 19 s \\
 \texttt{12-hl} & ibm\_fez q147 & 336 circuits × 150 shots & 16 s \\
-\textbf{Total} & & & \textbf{109 s} \\
+\texttt{13-mitigation} & ibm\_marrakesh q5; q6, q7, q8, q17 & 46 PUBs,
+94,000 shots (mitigation ladder) & 28 s \\
+\textbf{Total} & & & \textbf{137 s} \\
 \end{longtable}
 }
 
-All jobs ran on 2026-12-13. The full project (notebooks 00--12) used 200
-s of the 600 s budget.
+All jobs ran on 2026-12-13, except \texttt{13-mitigation} (2026-12-14
+01:16 UTC). The full project (notebooks 00--13) used 228 s of the 600 s
+budget.
 
 \subsection{Appendix B. Where to find the
 details}\label{appendix-b.-where-to-find-the-details}
@@ -739,7 +826,8 @@ versions:
 Notebooks: \texttt{09A\_vqe\_followup},
 \texttt{10\_quantum\_signal\_processing},
 \texttt{10A\_qsp\_applications}, \texttt{11\_quantum\_illumination},
-\texttt{12\_heisenberg\_phase\_estimation}.
+\texttt{12\_heisenberg\_phase\_estimation},
+\texttt{13\_error\_mitigation\_dynamic\_range}.
 
 \subsection{References}\label{references}
 
@@ -786,6 +874,17 @@ Notebooks: \texttt{09A\_vqe\_followup},
 \item
   A. Gilyén, Y. Su, G. H. Low and N. Wiebe, ``Quantum singular value
   transformation and beyond,'' \emph{Proc. STOC} (2019).
+\item
+  L. Viola, E. Knill and S. Lloyd, ``Dynamical decoupling of open
+  quantum systems,'' \emph{Phys. Rev.~Lett.} \textbf{82}, 2417 (1999).
+\item
+  J. J. Wallman and J. Emerson, ``Noise tailoring for scalable quantum
+  computation via randomized compiling,'' \emph{Phys. Rev.~A}
+  \textbf{94}, 052325 (2016).
+\item
+  K. Temme, S. Bravyi and J. M. Gambetta, ``Error mitigation for
+  short-depth quantum circuits,'' \emph{Phys. Rev.~Lett.} \textbf{119},
+  180509 (2017).
 \end{enumerate}
 
 \end{document}

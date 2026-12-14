@@ -6,7 +6,7 @@ date: "December 2026"
 
 ## Summary
 
-This report summarizes the four capstone experiments of a self-study project in quantum computing. Each one ran on a real IBM quantum processor (ibm_fez, a 156-qubit superconducting device) through the free IBM Open plan. Three of them reproduce published results chosen because they map onto radar signal processing:
+This report summarizes the capstone experiments of a self-study project in quantum computing. Each one ran on a real IBM quantum processor (156-qubit superconducting devices: ibm_fez, ibm_kingston, ibm_marrakesh) through the free IBM Open plan. Three of them reproduce published results chosen because they map onto radar signal processing:
 
 | # | Experiment | Radar/DSP analogue | Hardware outcome |
 |---|---|---|---|
@@ -14,13 +14,14 @@ This report summarizes the four capstone experiments of a self-study project in 
 | 10A | QSP applications: composite pulses, spectral filtering (Wimperis 1994; Low et al. 2016; QSVT) | Robust control; filtering an operator's spectrum | BB1 held P(1) ≥ 0.984 over ±30 % pulse error (plain pulse 0.79); 8-eigenvalue filter at 6.3 dB (designed 7.7 dB) |
 | 11 | Quantum illumination (Lloyd 2008) | Target detection in bright clutter | Entangled-probe advantage 1.48× / 1.44× / 1.66× (ideal 1.5×) at η = 0.1 / 0.2 / 0.4 |
 | 12 | Heisenberg-limited phase estimation (Higgins et al. 2007, 2009) | Doppler estimation with staggered CPIs | Error scaling $N^{-0.84}$ (ideal $N^{-0.91}$, classical averaging $N^{-0.5}$); 3.9× below the averaging limit |
+| 13 | Error mitigation on the QSP filters (DD, twirling, ZNE) | Recovering receiver dynamic range | 4-qubit filter: noise floor 0.082 → 0.005 (design 0); 1-qubit filter: only +1.4 dB, limited by coherent pulse error |
 | 09A | Diagnosis of a failed VQE energy measurement | Receiver fault isolation | Cause found: one qubit with 9.5 % readout error, plus an uncalibrated error on its neighbour |
 
-Together they used **109 s of quantum-processor time**, including a 16,000-shot follow-up to settle the weakest-target case. The common lessons:
+Together they used **137 s of quantum-processor time**, including a 16,000-shot follow-up to settle the weakest-target case. The common lessons:
 
 - Calibration-aware qubit selection matters as much as the algorithm.
 - Calibration-based noise models were optimistic in every case.
-- A pulse-count "noise floor" limits how much processing gain a circuit can deliver.
+- A pulse-count "noise floor" limits how much processing gain a circuit can deliver. Error mitigation removes it for multi-qubit circuits, but not for coherent single-qubit pulse error.
 
 ## 1. Method
 
@@ -178,6 +179,32 @@ Each pass was forced to be a real pulse pair on the hardware, so the resource co
 - Contrast (coherent-integration efficiency) fell from 0.98 at m = 1 to 0.87 at m = 64. The noisy simulator predicted 0.97.
 - A temporary bump at N = 134–290 comes from wrong-lobe errors at the levels where contrast dipped.
 
+## 5b. Buying back dynamic range with error mitigation (notebook 13)
+
+**Question.** How much of the noise floor in notebooks 10 and 10A can error mitigation remove, and which technique removes which part?
+
+**Method.** Four techniques were built by hand into the circuits, so all variants ran in one job (ibm_marrakesh, 28 s), on the same chip at the same time:
+- **Readout correction** ≈ ADC calibration.
+- **Dynamical decoupling (DD):** X pulses on idle qubits. Its filter function is a band-pass that rejects slow noise, like a chopper-stabilized amplifier.
+- **Pauli twirling** ≈ dithering: a coherent error that grows with N² becomes noise that grows with N.
+- **Zero-noise extrapolation (ZNE)** by gate folding, at 1×, 3× and 5× the noise ≈ a Y-factor extrapolation to zero noise.
+
+Each was applied cumulatively to two filters.
+
+| Step | 1-qubit low-pass, d = 13 (stopband) | 4-qubit 8-bin filter (suppression / floor) |
+|---|---|---|
+| raw | −13.6 dB | 5.7 dB / 0.082 |
+| + readout | −14.1 dB | 6.1 dB / 0.046 |
+| + DD | n/a | 7.9 dB / 0.013 |
+| + twirling | n/a | 7.5 dB / 0.038 |
+| + ZNE | −15.0 dB | 8.6 dB / 0.005 ± 0.012 |
+| design | −17.1 dB | 7.7 dB / 0 |
+
+**Findings:**
+- **Multi-qubit circuit:** the stack removed the floor. DD gave the largest single gain, which shows slow idle-qubit noise (crosstalk) that the simulator doesn't model; it also distorted the passband. Twirling restored the shape, and ZNE slightly overshot the design.
+- **Single-qubit pulse train:** only about a third of the floor scaled with folding, so it was incoherent. The rest is coherent pulse error, which folding cancels by construction. d = 25 remained no better than d = 13 (both −15.0 dB after ZNE).
+- **Cost:** 6× the shots for the full stack on the 4-qubit filter.
+
 ## 6. Cross-cutting lessons
 
 1. **Select qubits from fresh calibration.** A single bad qubit cost a factor of 35 in accuracy (+92 vs +2.6 mHa). Scoring and pinning qubits is cheap and was decisive in every later experiment.
@@ -189,6 +216,7 @@ Each pass was forced to be a real pulse pair on the hardware, so the resource co
    - a 1/N instead of 1/√N error law (phase estimation).
 
    Both survived real hardware noise at least in part.
+6. **Match the mitigation to the error type.** DD + twirling + ZNE recovered the 4-qubit filter's floor (multi-qubit, incoherent, crosstalk). It gained only 1.4 dB on a 1-qubit pulse train whose floor is mostly coherent. That needs composite pulses or calibration instead (notebook 13).
 
 ## Appendix A. Hardware job ledger (capstone)
 
@@ -200,9 +228,10 @@ Each pass was forced to be a real pulse pair on the hardware, so the resource co
 | `11-qi` | ibm_fez q143–146 | 8 circuits × 4,000 shots | 11 s |
 | `11-qi-eta01` | ibm_fez q143–146 | 4 circuits × 16,000 shots (η = 0.1 follow-up) | 19 s |
 | `12-hl` | ibm_fez q147 | 336 circuits × 150 shots | 16 s |
-| **Total** | | | **109 s** |
+| `13-mitigation` | ibm_marrakesh q5; q6, q7, q8, q17 | 46 PUBs, 94,000 shots (mitigation ladder) | 28 s |
+| **Total** | | | **137 s** |
 
-All jobs ran on 2026-12-13. The full project (notebooks 00–12) used 200 s of the 600 s budget.
+All jobs ran on 2026-12-13, except `13-mitigation` (2026-12-14 01:16 UTC). The full project (notebooks 00–13) used 228 s of the 600 s budget.
 
 ## Appendix B. Where to find the details
 
@@ -211,7 +240,7 @@ Each experiment is a notebook in the repository. Each notebook gives the theory 
 - Markdown, rendered on GitHub: `docs/markdown/`
 - PDF: `docs/pdf/`
 
-Notebooks: `09A_vqe_followup`, `10_quantum_signal_processing`, `10A_qsp_applications`, `11_quantum_illumination`, `12_heisenberg_phase_estimation`.
+Notebooks: `09A_vqe_followup`, `10_quantum_signal_processing`, `10A_qsp_applications`, `11_quantum_illumination`, `12_heisenberg_phase_estimation`, `13_error_mitigation_dynamic_range`.
 
 ## References
 
@@ -226,3 +255,6 @@ Notebooks: `09A_vqe_followup`, `10_quantum_signal_processing`, `10A_qsp_applicat
 9. S. Wimperis, "Broadband, narrowband, and passband composite pulses for use in advanced NMR experiments," *J. Magn. Reson. A* **109**, 221 (1994).
 10. G. H. Low, T. J. Yoder and I. L. Chuang, "Methodology of resonant equiangular composite quantum gates," *Phys. Rev. X* **6**, 041067 (2016).
 11. A. Gilyén, Y. Su, G. H. Low and N. Wiebe, "Quantum singular value transformation and beyond," *Proc. STOC* (2019).
+12. L. Viola, E. Knill and S. Lloyd, "Dynamical decoupling of open quantum systems," *Phys. Rev. Lett.* **82**, 2417 (1999).
+13. J. J. Wallman and J. Emerson, "Noise tailoring for scalable quantum computation via randomized compiling," *Phys. Rev. A* **94**, 052325 (2016).
+14. K. Temme, S. Bravyi and J. M. Gambetta, "Error mitigation for short-depth quantum circuits," *Phys. Rev. Lett.* **119**, 180509 (2017).
